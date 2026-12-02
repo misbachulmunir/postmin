@@ -136,25 +136,20 @@
 		return [...tab.url.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].trim());
 	});
 
-	function setQuery(i: number, k: string, v: string) {
-		if (!tab) return;
-		const next = queryPairs.map((p, idx) =>
-			idx === i ? [k, v] : [p[0], p[1]]
-		);
-		rebuildUrl(next);
-	}
-	function addQuery() {
-		if (!tab) return;
-		// Pasangan kosong tetap ditulis ke URL (`?k=` untuk yang berisi kunci; baris
-		// benar-benar kosong hanya hidup di UI sampai key-nya diisi).
-		const base = tab.url.split('?')[0];
-		tab.url = `${base}?${[...queryPairs.map(([k, v]) => (v === '' ? k : `${k}=${v}`)), ''].join('&')}`;
-		persist(tab);
-	}
-	function removeQuery(i: number) {
-		rebuildUrl(queryPairs.filter((_, idx) => idx !== i));
-	}
-	function rebuildUrl(pairs: string[][]) {
+	/**
+	 * Sumber kebenaran baris Params adalah `queryDraft` saat sedang diedit, kalau tidak dari
+	 * URL (`queryPairs`). Sebelumnya "+ Param" menulis ke URL lalu langsung difilter karena
+	 * key-nya masih kosong, jadi baris baru menghilang lagi. Sekarang draft disimpan di sini,
+	 * dan URL baru di-render dari draft yang sudah ada key-nya.
+	 */
+	let queryDraft = $state<[string, string][] | null>(null);
+
+	const paramRows = $derived<[string, string][]>(
+		queryDraft ?? queryPairs.map(([k, v]) => [k, v])
+	);
+
+	/** URL dari baris; baris tanpa key diabaikan, nilai kosong tetap ditulis sebagai `key=`. */
+	function renderUrl(rows: [string, string][]) {
 		if (!tab) return;
 		const base = tab.url.split('?')[0];
 		const q = rows
@@ -550,7 +545,10 @@
 										<span class="caption flex-1 uppercase">Value</span>
 									</div>
 								{/if}
-								{#each paramRows as [k, v], i (`${i}-${k}`)}
+								<!-- Kunci = indeks, bukan `${i}-${k}`: key berubah tiap ketikan, dan
+							     each-key yang berubah membuat Svelte me-remount input
+							     (fokus hilang setelah satu huruf). -->
+							{#each paramRows as [k, v], i (i)}
 									<div class="mb-1 flex items-center gap-1.5">
 										<span
 											class="w-5 flex-none text-center font-mono text-[10px] text-faint"

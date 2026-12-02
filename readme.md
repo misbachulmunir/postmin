@@ -2,11 +2,15 @@
 
 <img src="frontend/static/logo-512.png" alt="logo postmin" width="96" />
 
+
+
 # postmin
 
 **REST API client yang bisa di-host sendiri.** Ringan, cepat, dan siap tim:
 kirim request, simpan koleksi, jalankan test otomatis, bagikan ke rekan kerja.
 Satu Docker image, ±30 MB.
+
+<img src="frontend/static/image.png" alt="logo postmin" width="1024" />
 
 [Fitur](#fitur) · [Mulai cepat](#mulai-cepat) · [Konfigurasi](#konfigurasi) · [Test](#test) · [Dokumentasi](#dokumentasi)
 
