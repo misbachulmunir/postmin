@@ -1,72 +1,103 @@
+<div align="center">
+
+<img src="frontend/static/logo-512.png" alt="logo postmin" width="96" />
+
 # postmin
 
-REST API client yang bisa di-host sendiri: kirim request HTTP, simpan koleksi,
-jalankan test otomatis, dan bagikan koleksi ke tim. Alternatif ringan untuk
-Postman/Bruno, dibungkus satu Docker image (~30 MB).
+**REST API client yang bisa di-host sendiri.** Ringan, cepat, dan siap tim:
+kirim request, simpan koleksi, jalankan test otomatis, bagikan ke rekan kerja.
+Satu Docker image, ±30 MB.
 
-Isi repo ini adalah aplikasi yang sudah berjalan, bukan mockup. Semua fase di
-`docs/PHASE1.md` sampai `docs/PHASE5.md` selesai dan punya test End-to-End.
+[Fitur](#fitur) · [Mulai cepat](#mulai-cepat) · [Konfigurasi](#konfigurasi) · [Test](#test) · [Dokumentasi](#dokumentasi)
+
+![CI](https://github.com/misbachulmunir/postmin/actions/workflows/ci.yml/badge.svg)
+![Lisensi](https://img.shields.io/badge/lisensi-MIT-blue)
+![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust)
+![Svelte](https://img.shields.io/badge/Svelte-5-red?logo=svelte)
+
+</div>
+
+---
+
+> Isi repo ini adalah aplikasi yang sudah berjalan, bukan mockup. Semua fase di
+> `docs/PHASE1.md` sampai `docs/PHASE5.md` selesai dan punya test End-to-End:
+> 28 suite Playwright di `frontend/e2e/` plus test integrasi Rust dan Node di
+> `backend/tests/`.
+
+## Kenapa postmin
+
+| | postmin | Klien API komersial |
+| --- | --- | --- |
+| Hosting | Sendiri, satu image 30 MB | Cloud / akunonline |
+| Data | SQLite milikmu, secret terenkripsi AES-GCM | Di server pihak ketiga |
+| Kolaborasi | Workspace + role, tanpa langganan | Paket berbayar |
+| CI | CLI `postmin run` + JUnit XML bawaan | Perlu integrasi tambahan |
 
 ## Fitur
 
-**Request**
+### Request
 
-- Method GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS.
+- Method `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`.
 - Tab Params, Headers, Auth, Body, Scripts.
-- Body: none, JSON, raw, GraphQL, `x-www-form-urlencoded` (dengan **Bulk edit**: tempel
-  banyak field `key=value` sekaligus), dan `multipart/form-data` (field teks + unggah file).
-  `{{var}}` di-resolve per field di semua tipe form.
+- Body: none, JSON, raw, GraphQL, `x-www-form-urlencoded` (dengan **Bulk edit**:
+  tempel banyak field `key=value` sekaligus), dan `multipart/form-data`
+  (field teks + unggah file). `{{var}}` di-resolve per field di semua tipe form.
 - Auth: No Auth, Bearer, Basic, API Key (header atau query).
 - Timeout, follow redirect, dan opsi verifikasi TLS.
 - Multi-tab request, shortcut `Cmd/Ctrl+Enter` untuk kirim, `Cmd/Ctrl+S` untuk simpan.
 
-**Response**
+### Response
 
 - Status, total waktu, TTFB, waktu DNS, ukuran body.
-- Satu panel response: tab JSON (pretty), Tree (collapse/expand + filter), Raw, atau Headers,
-  isinya berganti sesuai tab, tanpa kolom kedua.
+- Satu panel response: tab JSON (pretty), Tree (collapse/expand + filter), Raw,
+  atau Headers, isinya berganti sesuai tab, tanpa kolom kedua.
 - Copy dan save body.
-- Panel response bisa ditarik ke atas/bawah (klik dua kali reset, panah atas/bawah dari
-  keyboard); tingginya diingat antar sesi.
+- Panel response bisa ditarik ke atas/bawah (klik dua kali reset, panah
+  atas/bawah dari keyboard); tingginya diingat antar sesi.
 - Response besar di-stream dan dipotong di batas byte yang dikonfigurasi.
 
-**Organisasi**
+### Organisasi
 
-- Sidebar tree: workspace → collection → folder → request, dengan pencarian (`Cmd/Ctrl+K`) yang
-  menampilkan header folder induk beserta aksinya, bukan hanya baris request.
-  Klik dua kali pada folder atau request untuk mengganti namanya.
-- Workspace personal atau tim (role owner/editor/viewer), dan tombol `＋` di sidebar untuk
-  membuat koleksi kosong baru tanpa meninggalkan halaman.
-- Header + auth bisa diset di koleksi dan di setiap folder, lalu diwarisi otomatis turun ke
-  request di bawahnya. Tiap level bisa dimatikan, header warisan bisa di-uncheck satu per
-  satu di request, dan auth request/folder punya opsi `Inherit`.
-- Gabung koleksi: tombol `⇄` menambahkan folder dan request koleksi lain ke koleksi aktif,
-  header digabung tanpa menimpa yang sudah ada, dan koleksi sumber tetap utuh.
-- Ganti nama koleksi: klik judulnya di atas tree. Folder baru selalu muncul di paling atas
-  daftarnya, jadi tidak perlu scroll untuk menemukannya.
-- Pilih banyak request: `Shift+klik` menandai rentang, `Ctrl/Cmd+klik` menambah atau
-  mencabut satu baris. Panel di bawah tree lalu menawarkan pindah ke folder atau hapus
-  sekaligus.
-- Environment dengan sintaks `{{var}}`, autocomplete, penanda variabel tak terdefinisi,
-  dan variabel dinamis `{{$uuid}}`, `{{$timestamp}}`, `{{$isoTimestamp}}`, `{{$randomInt}}`.
+- Sidebar tree: workspace → collection → folder → request, dengan pencarian
+  (`Cmd/Ctrl+K`) yang menampilkan header folder induk beserta aksinya, bukan
+  hanya baris request. Klik dua kali pada folder atau request untuk mengganti namanya.
+- Workspace personal atau tim (role owner/editor/viewer), dan tombol `＋` di
+  sidebar untuk membuat koleksi kosong baru tanpa meninggalkan halaman.
+- Header + auth bisa diset di koleksi dan di setiap folder, lalu diwarisi
+  otomatis turun ke request di bawahnya. Tiap level bisa dimatikan, header
+  warisan bisa di-uncheck satu per satu di request, dan auth request/folder
+  punya opsi `Inherit`.
+- Gabung koleksi: tombol `⇄` menambahkan folder dan request koleksi lain ke
+  koleksi aktif, header digabung tanpa menimpa yang sudah ada, dan koleksi
+  sumber tetap utuh.
+- Ganti nama koleksi: klik judulnya di atas tree. Folder baru selalu muncul di
+  paling atas daftarnya, jadi tidak perlu scroll untuk menemukannya.
+- Pilih banyak request: `Shift+klik` menandai rentang, `Ctrl/Cmd+klik`
+  menambah atau mencabut satu baris. Panel di bawah tree lalu menawarkan
+  pindah ke folder atau hapus sekaligus.
+- Environment dengan sintaks `{{var}}`, autocomplete, penanda variabel tak
+  terdefinisi, dan variabel dinamis `{{$uuid}}`, `{{$timestamp}}`,
+  `{{$isoTimestamp}}`, `{{$randomInt}}`.
 - History request dan riwayat versi koleksi (lihat dan pulihkan).
 
-**Scripting & testing**
+### Scripting & testing
 
 - Pre-request dan post-response script berjalan di sandbox QuickJS
   (tanpa DOM, tanpa jaringan, batas 5 detik dan memori terbatas).
 - API ala Postman: `pm.test`, `pm.expect`, `pm.environment.get/set/unset`,
   `pm.response.status/headers/body/json()`, `console.log`.
-- Collection runner berbasis data CSV/JSON dengan laporan pass/fail dan export JUnit XML.
+- Collection runner berbasis data CSV/JSON dengan laporan pass/fail dan
+  export JUnit XML.
 - CLI `postmin run` untuk CI/CD.
 
-**Sharing**
+### Sharing
 
-- Undang anggota workspace, link publik read-only dengan password opsional dan masa
-  berlaku wajib (1 jam sampai 1 tahun).
-- Export: Postman v2.1, OpenAPI 3, cURL, YAML (satu file atau folder per request),
-  JSON native.
-- Import: Postman v2.1, Insomnia, OpenAPI 3, HAR, cURL, JSON dengan deteksi otomatis.
+- Undang anggota workspace, link publik read-only dengan password opsional
+  dan masa berlaku wajib (1 jam sampai 1 tahun).
+- Export: Postman v2.1, OpenAPI 3, cURL, YAML (satu file atau folder per
+  request), JSON native.
+- Import: Postman v2.1, Insomnia, OpenAPI 3, HAR, cURL, JSON dengan deteksi
+  otomatis.
 - Secret disimpan terenkripsi AES-GCM dan tidak ikut ke export atau link publik.
 
 ## Teknologi
@@ -80,7 +111,7 @@ Isi repo ini adalah aplikasi yang sudah berjalan, bukan mockup. Semua fase di
 | Frontend | SvelteKit 3 + Svelte 5 (runes), TypeScript, Tailwind CSS 4, Vite 8 |
 | Font | Inter + JetBrains Mono, di-host sendiri di `frontend/static/fonts/` |
 | Proxy keamanan | Guard SSRF berlapis: klasifikasi IP, resolver ter-guard, cek per redirect hop |
-| Container | Multi-stage Docker, runtime Alpine, image ~30 MB |
+| Container | Multi-stage Docker, runtime Alpine, image ±30 MB |
 | CI | GitHub Actions: fmt, clippy, test, build, publish image |
 
 Struktur repo:
@@ -95,15 +126,12 @@ backend/            Rust workspace
 frontend/           SvelteKit SPA
   src/routes/       halaman utama + halaman link publik (/p/{token})
   src/lib/          state, api client, komponen
-  e2e/              test Playwright
+  e2e/              test Playwright (28 suite)
 docs/               catatan per fase + RUN.md
 docker-compose.yml  jalankan semuanya dengan satu perintah
 ```
 
-## Instalasi
-
-Repo: <https://github.com/misbachulmunir/postmin> (privat untuk sementara, jadi butuh akses
-dari pemilik repo).
+## Mulai cepat
 
 ### 1. Docker (cara tercepat)
 
@@ -113,22 +141,6 @@ Butuh Docker + Docker Compose.
 git clone https://github.com/misbachulmunir/postmin.git postmin
 cd postmin
 docker compose up --build
-```
-
-Repo masih privat: clone akan meminta kredensial GitHub. Pakai SSH bila sudah punya key
-di akun itu, atau personal access token (scope `repo`) sebagai password HTTPS:
-
-```bash
-git clone git@github.com:misbachulmunir/postmin.git postmin
-# atau
-git clone https://USERNAME:TOKEN@github.com/misbachulmunir/postmin.git postmin
-```
-
-Sudah punya salinan repo (mis. hasil unduhan ZIP)? Cukup masuk ke foldernya, isi
-`docker-compose.yml` tidak bergantung pada `.git`:
-
-```bash
-cd postmin && docker compose up --build
 ```
 
 Buka **http://localhost:8085**, lalu daftar akun. Data tersimpan di volume
@@ -142,10 +154,15 @@ Berhenti: `docker compose down`. Hapus data juga: `docker compose down -v`.
 Update ke versi terbaru: `git pull` lalu `docker compose up --build -d`. Volume
 `postmin-data` tidak disentuh, jadi akun, koleksi, dan secret tetap ada.
 
+> Repo privat untuk sementara: clone akan meminta kredensial GitHub. Pakai SSH
+> atau personal access token (scope `repo`) sebagai password HTTPS. Sudah punya
+> salinan repo (mis. hasil unduhan ZIP)? Cukup `cd postmin &&
+> docker compose up --build`; compose tidak bergantung pada `.git`.
+
 ### 2. Kolaborasi kantor (akses lewat IP di jaringan lokal)
 
-Default-nya aplikasi hanya bind ke `localhost`. Untuk kerja bareng di kantor, buka ke
-jaringan dan bagikan alamat IP mesin yang menjalankan container.
+Default-nya aplikasi hanya bind ke `localhost`. Untuk kerja bareng di kantor,
+buka ke jaringan dan bagikan alamat IP mesin yang menjalankan container.
 
 **Docker** (port sudah dipublikasikan ke `0.0.0.0`, jadi cukup cari IP-nya):
 
@@ -156,7 +173,8 @@ ipconfig getifaddr en0
 hostname -I | awk '{print $1}'
 ```
 
-Rekan di jaringan yang sama membuka `http://<IP-mesin>:8085`, lalu daftar akun sendiri.
+Rekan di jaringan yang sama membuka `http://<IP-mesin>:8085`, lalu daftar akun
+sendiri.
 
 **Dev mode / binary langsung**: `POSTMIN_ADDR` wajib `0.0.0.0`, bukan `127.0.0.1`:
 
@@ -164,22 +182,28 @@ Rekan di jaringan yang sama membuka `http://<IP-mesin>:8085`, lalu daftar akun s
 POSTMIN_ADDR=0.0.0.0:8080 POSTMIN_ALLOW_PRIVATE=true cargo run -p postmin-api
 ```
 
-**Mengundang rekan ke workspace**: buka **Bagikan → Undang**, isi email rekan, pilih role
-(`viewer` baca saja, `editor` bisa mengubah). Token undangan tampil sekali; kirim link
-`http://<IP-mesin>:8085/invite/<token>` lewat chat. Rekan membuka link, daftar/masuk dengan
-email yang sama, dan undangan diterima otomatis. Token kedaluwarsa setelah 7 hari.
+**Mengundang rekan ke workspace**: buka **Bagikan → Undang**, isi email rekan,
+pilih role (`viewer` baca saja, `editor` bisa mengubah). Token undangan tampil
+sekali; kirim link `http://<IP-mesin>:8085/invite/<token>` lewat chat. Rekan
+membuka link, daftar/masuk dengan email yang sama, dan undangan diterima
+otomatis. Token kedaluwarsa setelah 7 hari.
 
-Catatan yang perlu diketahui sebelum membuka ke jaringan:
+<details>
+<summary><strong>Catatan keamanan sebelum membuka ke jaringan</strong></summary>
 
-- **Akses lewat IP bukan secure context**, jadi HTTP saja. Jangan pakai untuk jaringan yang
-  tidak kamu percaya; kalau perlu HTTPS, taruh reverse proxy (Caddy/nginx) di depannya.
-- `POSTMIN_ALLOW_PRIVATE=true` (default di `docker-compose.yml`) mematikan guard SSRF, jadi
-  proxy request bisa memanggil perangkat lain di LAN. Matikan bila mesin ini dipakai bersama
-  orang yang tidak kamu percaya.
-- Siapa pun yang bisa membuka halaman bisa mendaftar akun. Untuk membatasi, jangan ekspos
-  port ke internet dan pakai firewall agar hanya subnet kantor yang boleh masuk.
-- Data (SQLite + key enkripsi) ada di volume `postmin-data`; backup volume itu, bukan cuma
-  file `.db`.
+- **Akses lewat IP bukan secure context**, jadi HTTP saja. Jangan pakai untuk
+  jaringan yang tidak kamu percaya; kalau perlu HTTPS, taruh reverse proxy
+  (Caddy/nginx) di depannya.
+- `POSTMIN_ALLOW_PRIVATE=true` (default di `docker-compose.yml`) mematikan
+  guard SSRF, jadi proxy request bisa memanggil perangkat lain di LAN. Matikan
+  bila mesin ini dipakai bersama orang yang tidak kamu percaya.
+- Siapa pun yang bisa membuka halaman bisa mendaftar akun. Untuk membatasi,
+  jangan ekspos port ke internet dan pakai firewall agar hanya subnet kantor
+  yang boleh masuk.
+- Data (SQLite + key enkripsi) ada di volume `postmin-data`; backup volume itu,
+  bukan cuma file `.db`.
+
+</details>
 
 ### 3. Mode dev (hot reload)
 
@@ -244,14 +268,16 @@ aplikasi tidak membaca file `.env` sendiri.
 | `POSTMIN_MAX_TIMEOUT_MS` | `120000` | timeout maksimum yang boleh diminta klien |
 | `RUST_LOG` | `info` | filter tracing |
 
-Urutan pemilihan key enkripsi: `POSTMIN_SECRET_KEY` → `POSTMIN_SECRET_KEY_FILE` →
-`<db>.key` (dibuat otomatis, mode 0600). **Kehilangan key berarti kehilangan semua
-secret**, bukan kehilangan aplikasi: backup key terpisah dari database.
+Urutan pemilihan key enkripsi: `POSTMIN_SECRET_KEY` →
+`POSTMIN_SECRET_KEY_FILE` → `<db>.key` (dibuat otomatis, mode 0600).
+**Kehilangan key berarti kehilangan semua secret**, bukan kehilangan aplikasi:
+backup key terpisah dari database.
 
-**Catatan keamanan.** Proxy ini mengirim request dari sisi server, jadi guard SSRF
-memblokir loopback, IP privat, link-local/metadata cloud, dan memeriksa ulang setiap
-redirect. `POSTMIN_ALLOW_PRIVATE=true` mematikan proteksi itu: hanya pakai untuk
-pemakaian lokal, jangan diekspos ke internet. Detail lengkap di `docs/RUN.md`.
+> **Catatan keamanan.** Proxy ini mengirim request dari sisi server, jadi guard
+> SSRF memblokir loopback, IP privat, link-local/metadata cloud, dan memeriksa
+> ulang setiap redirect. `POSTMIN_ALLOW_PRIVATE=true` mematikan proteksi itu:
+> hanya pakai untuk pemakaian lokal, jangan diekspos ke internet. Detail
+> lengkap di `docs/RUN.md`.
 
 ## Test
 
@@ -270,7 +296,8 @@ cd frontend
 BASE=http://127.0.0.1:8085 TARGET=http://host.docker.internal:8085 bash e2e/all.sh
 ```
 
-`BASE` adalah alamat yang dibuka browser, `TARGET` alamat yang dipanggil dari dalam API.
+`BASE` adalah alamat yang dibuka browser, `TARGET` alamat yang dipanggil dari
+dalam API.
 
 ## Dokumentasi
 
