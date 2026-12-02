@@ -313,7 +313,7 @@
 	<div class="relative flex h-dvh overflow-hidden bg-bg">
 		{#if drawer}
 			<button
-				class="fixed inset-0 z-30 bg-black/60 md:hidden"
+				class="fixed inset-0 z-30 bg-shadow/60 md:hidden"
 				aria-label="Tutup panel"
 				onclick={() => (drawer = false)}></button
 			>
@@ -391,7 +391,7 @@
 					<div
 						class="group relative flex flex-none items-center gap-1.5 border-r border-edge/70 pl-3 pr-1.5 transition-colors {on
 							? 'bg-bg'
-							: 'text-dim hover:bg-white/[0.03]'}"
+							: 'text-dim hover:bg-wash/[0.03]'}"
 					>
 						{#if on}
 							<!-- Active indicator: a hairline in the brand color, not a full border. -->

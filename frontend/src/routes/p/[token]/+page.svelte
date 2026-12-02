@@ -96,7 +96,7 @@
 			{#each allRequests(collection) as r (r._key)}
 				<li>
 					<button
-						class="flex w-full items-center gap-2 rounded border border-edge bg-panel px-3 py-2 text-left text-xs hover:bg-white/5"
+						class="flex w-full items-center gap-2 rounded border border-edge bg-panel px-3 py-2 text-left text-xs hover:bg-wash/5"
 						onclick={() => (openId = openId === r._key ? null : r._key)}
 					>
 						<span class="w-14 flex-none font-mono text-[10px] font-bold text-accent">{r.method}</span>

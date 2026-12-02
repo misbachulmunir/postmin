@@ -187,7 +187,7 @@
 
 	{#if open}
 		<ul
-			class="absolute left-0 top-full z-30 mt-1 max-h-56 w-full min-w-56 overflow-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-2xl"
+			class="absolute left-0 top-full z-30 mt-1 max-h-56 w-full min-w-56 overflow-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 			role="listbox"
 			aria-label="Pilih variabel"
 		>
@@ -202,7 +202,7 @@
 							type="button"
 							class="flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[11.5px] transition-colors {i === active
 								? 'bg-accent-soft text-ink'
-								: 'hover:bg-white/5'}"
+								: 'hover:bg-wash/5'}"
 							onmousedown={(e) => {
 								e.preventDefault();
 								insert(m.name);

@@ -38,16 +38,25 @@
 </script>
 
 <div
-	class="fixed inset-0 z-20 grid place-items-center bg-black/60 p-4"
+	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Header dan auth {title}"
 >
-	<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_#000000aa]">
-		<div class="flex items-center gap-2 border-b border-edge px-4 py-2.5">
-			<span class="font-semibold">{title}</span>
-			{#if subtitle}<span class="text-[11px] text-dim">{subtitle}</span>{/if}
-			<button class="ml-auto text-dim hover:text-ink" onclick={onclose} aria-label="Tutup">×</button>
+	<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]">
+		<div class="flex items-center gap-2.5 border-b border-edge px-4 py-3">
+			<span
+				class="grid size-7 flex-none place-items-center rounded-lg bg-accent-soft text-accent"
+				aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+					<path d="M4 6h16M4 12h10M4 18h7" /><circle cx="18" cy="16" r="3" /><path d="M20.5 18.5L23 21" />
+				</svg>
+			</span>
+			<div class="min-w-0">
+				<p class="text-sm font-semibold leading-tight">{title}</p>
+				{#if subtitle}<p class="truncate text-[11px] text-dim">{subtitle}</p>{/if}
+			</div>
+			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
 		</div>
 
 		<div class="min-h-0 flex-1 overflow-auto p-4">
@@ -56,6 +65,7 @@
 				<label class="mb-2 flex items-center gap-2 text-[12px] font-semibold">
 					<input
 						type="checkbox"
+						class="size-3.5 accent-(--color-accent)"
 						checked={headersEnabled}
 						onchange={(e) => {
 							headersEnabled = e.currentTarget.checked;
@@ -106,6 +116,7 @@
 				<label class="mb-2 flex items-center gap-2 text-[12px] font-semibold">
 					<input
 						type="checkbox"
+						class="size-3.5 accent-(--color-accent)"
 						checked={authEnabled}
 						onchange={(e) => {
 							authEnabled = e.currentTarget.checked;

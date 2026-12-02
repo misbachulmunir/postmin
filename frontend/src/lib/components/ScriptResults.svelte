@@ -31,7 +31,7 @@
 			? 'text-success bg-success-soft border-success/30'
 			: phase === 'fail' || phase === 'error'
 				? 'text-danger bg-danger-soft border-danger/30'
-				: 'text-dim bg-white/5 border-edge'
+				: 'text-dim bg-wash/5 border-edge'
 	);
 </script>
 
@@ -78,19 +78,19 @@
 		</button>
 	</div>
 
-	{#if run && open}
-		<div class="max-h-40 overflow-auto border-t border-edge px-3 py-1.5 font-mono text-[11px]">
-			{#if run.error}
-				<p class="py-0.5 text-danger">✗ {run.error}</p>
-			{/if}
-			{#each run.tests as t (t.name + t.passed)}
-				<p class="flex items-start gap-1.5 py-0.5 {t.passed ? 'text-success' : 'text-danger'}">
-					<span aria-hidden="true">{t.passed ? '✓' : '✗'}</span>
-					<span>
-						{t.name}{#if !t.passed && t.error}<span class="text-dim"> — {t.error}</span>{/if}
-					</span>
-				</p>
-			{/each}
+		{#if run && open}
+			<div class="max-h-40 overflow-auto border-t border-edge px-3 py-1.5 font-mono text-[11px]">
+				{#if run.error}
+					<p class="rounded-md bg-danger-soft px-2 py-1 text-danger">✗ {run.error}</p>
+				{/if}
+				{#each run.tests as t (t.name + t.passed)}
+					<p class="flex items-start gap-1.5 rounded-md px-2 py-0.5 {t.passed ? 'text-success' : 'bg-danger-soft/50 text-danger'}">
+						<span aria-hidden="true">{t.passed ? '✓' : '✗'}</span>
+						<span>
+							{t.name}{#if !t.passed && t.error}<span class="text-dim"> — {t.error}</span>{/if}
+						</span>
+					</p>
+				{/each}
 			{#each run.logs as l (l.level + l.message)}
 				<p class="py-0.5 text-dim"><span class="text-faint">[{l.level}]</span> {l.message}</p>
 			{/each}

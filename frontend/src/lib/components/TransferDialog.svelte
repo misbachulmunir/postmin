@@ -103,31 +103,40 @@
 </script>
 
 <div
-	class="fixed inset-0 z-20 grid place-items-center bg-black/60 p-4"
+	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Export dan Import"
 >
-	<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_#000000aa]">
-		<div class="flex items-center gap-2 border-b border-edge px-4 py-2.5">
-			<span class="font-semibold">Export / Import</span>
-			<span class="text-[11px] text-dim">{app.collection.name}</span>
-			<button class="ml-auto text-dim hover:text-ink" onclick={onclose} aria-label="Tutup">×</button>
+	<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]">
+		<div class="flex items-center gap-2.5 border-b border-edge px-4 py-3">
+			<span
+				class="grid size-7 flex-none place-items-center rounded-lg bg-accent-soft text-accent"
+				aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+					<path d="M12 3v12" /><path d="M7 8l5-5 5 5" /><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
+				</svg>
+			</span>
+			<div class="min-w-0">
+				<p class="text-sm font-semibold leading-tight">Export / Import</p>
+				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
+			</div>
+			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
 		</div>
 
 		{#if error}
-			<p class="mx-4 mt-3 rounded-md border border-danger/30 bg-danger-soft px-2 py-1 text-[11px] text-danger">{error}</p>
+			<p class="mx-4 mt-3 rounded-lg border border-danger/30 bg-danger-soft px-2.5 py-1.5 text-[11px] text-danger" role="status">{error}</p>
 		{/if}
 		{#if flash}
-			<p class="mx-4 mt-3 rounded-md border border-success/30 bg-success-soft px-2 py-1 text-[11px] text-success">{flash}</p>
+			<p class="mx-4 mt-3 rounded-lg border border-success/30 bg-success-soft px-2.5 py-1.5 text-[11px] text-success" role="status">{flash}</p>
 		{/if}
 
 		<div class="min-h-0 flex-1 overflow-auto p-4">
-			<div class="mb-4">
-				<p class="mb-1 text-[11px] uppercase tracking-wide text-dim">Export</p>
+			<div class="mb-4 rounded-lg border border-edge bg-panel-2/40 p-3">
+				<p class="caption mb-2 uppercase">Export</p>
 				<div class="flex flex-wrap items-center gap-2">
 					<select
-						class="rounded border border-edge bg-bg px-2 py-1 text-xs"
+						class="field"
 						bind:value={exportFormat}
 					>
 						<option value="json">JSON postmin</option>
@@ -142,15 +151,15 @@
 					<button class="btn" onclick={downloadExport} disabled={!exportPreview}>Unduh</button>
 				</div>
 				{#if exportPreview}
-					<pre class="mt-2 max-h-40 overflow-auto rounded border border-edge bg-bg p-2 text-[10px]">{exportPreview.slice(0, 4000)}</pre>
+					<pre class="mt-2.5 max-h-40 overflow-auto rounded-md border border-edge bg-bg p-2.5 font-mono text-[10.5px] leading-relaxed text-dim">{exportPreview.slice(0, 4000)}</pre>
 				{/if}
 			</div>
 
-			<div class="border-t border-edge pt-3">
-				<p class="mb-1 text-[11px] uppercase tracking-wide text-dim">Import</p>
-				<div class="mb-2 flex flex-wrap items-center gap-2">
+			<div class="rounded-lg border border-edge bg-panel-2/40 p-3">
+				<p class="caption mb-2 uppercase">Import</p>
+				<div class="mb-2.5 flex flex-wrap items-center gap-2">
 					<select
-						class="rounded border border-edge bg-bg px-2 py-1 text-xs"
+						class="field"
 						bind:value={importFormat}
 						aria-label="Format import"
 					>
@@ -162,7 +171,7 @@
 						<option value="curl">cURL</option>
 					</select>
 					<input
-						class="w-48 rounded border border-edge bg-bg px-2 py-1 text-xs"
+						class="field w-48"
 						bind:value={importName}
 						placeholder="Nama koleksi"
 					/>
@@ -177,7 +186,7 @@
 					</label>
 				</div>
 				<textarea
-					class="h-32 w-full resize-none rounded border border-edge bg-bg p-2 font-mono text-[11px]"
+					class="field h-32 w-full resize-none font-mono text-[11px]"
 					bind:value={importContent}
 					placeholder={importFormat === 'curl'
 						? "curl 'https://api.test/x' -H 'X-Test: 1'"
@@ -185,7 +194,7 @@
 					spellcheck="false"
 					aria-label="Isi import"
 				></textarea>
-				<button class="btn mt-2" onclick={doImport} disabled={busy || !importContent.trim()}>
+				<button class="btn btn-primary mt-2.5" onclick={doImport} disabled={busy || !importContent.trim()}>
 					Import
 				</button>
 			</div>

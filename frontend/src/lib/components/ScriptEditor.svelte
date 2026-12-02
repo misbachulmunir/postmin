@@ -42,7 +42,7 @@
 	</div>
 
 	<textarea
-		class="min-h-0 flex-1 resize-none bg-bg p-3 font-mono text-xs leading-relaxed"
+		class="min-h-0 flex-1 resize-none bg-bg p-3 font-mono text-xs leading-relaxed caret-accent outline-none selection:bg-accent/25"
 		value={pane === 'pre' ? pre : tests}
 		oninput={(e) => update(e.currentTarget.value)}
 		spellcheck="false"

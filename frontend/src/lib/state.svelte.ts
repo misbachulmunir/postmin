@@ -42,6 +42,30 @@ export const app: AppState = $state({
 
 export const activeEnv = (): Environment => app.environments[app.envIndex] ?? demoEnvironment();
 
+/**
+ * Tema UI: 'light' atau 'dark'. Nilai awal dibaca dari atribut <html> yang sudah
+ * dipulihkan script anti-FOUC di app.html, jadi tidak ada kedipan saat hidupkan ulang.
+ */
+export type Theme = 'light' | 'dark';
+const initialTheme: Theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+let theme: Theme = $state(initialTheme);
+
+export const getTheme = (): Theme => theme;
+
+export function setTheme(t: Theme) {
+	theme = t;
+	document.documentElement.dataset.theme = t;
+	try {
+		localStorage.setItem('postmin.theme', t);
+	} catch {
+		/* storage penuh/diblok: tema tetap berlaku untuk sesi ini */
+	}
+}
+
+export function toggleTheme() {
+	setTheme(theme === 'dark' ? 'light' : 'dark');
+}
+
 export function activeRequest(): ReqDef | null {
 	return app.tabs.find((t) => t.id === app.activeId) ?? null;
 }

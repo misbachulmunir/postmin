@@ -47,7 +47,7 @@
 />
 
 <div
-	class="fixed inset-0 z-30 grid place-items-center bg-black/65 p-4 backdrop-blur-[2px]"
+	class="fixed inset-0 z-30 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="presentation"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) oncancel();
@@ -74,7 +74,7 @@
 						bind:value={draft}
 						maxlength="100"
 						{placeholder}
-						class="mt-1 block w-full rounded-md border border-edge bg-bg px-2 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+						class="field mt-1.5 block w-full"
 					/>
 				</label>
 			</div>

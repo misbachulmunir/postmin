@@ -150,12 +150,12 @@
 						{#if result.headers.length === 0}
 							<div class="empty"><span>Tidak ada header pada response ini.</span></div>
 						{:else}
-							<div class="mb-1 flex gap-3 border-b border-edge pb-1">
+							<div class="mb-1 flex gap-3 border-b border-edge px-1 pb-1.5">
 								<span class="caption w-56 flex-none uppercase">Header</span>
 								<span class="caption flex-1 uppercase">Value</span>
 							</div>
 							{#each result.headers as [k, v] (k + v)}
-								<div class="flex gap-3 border-b border-edge/40 py-1 last:border-0">
+								<div class="flex gap-3 rounded-md border-b border-edge/40 px-1 py-1 transition-colors last:border-0 hover:bg-wash/[0.03]">
 									<span class="w-56 flex-none break-all text-info/90">{k}</span>
 									<span class="min-w-0 flex-1 break-all text-ink/85">{v}</span>
 								</div>

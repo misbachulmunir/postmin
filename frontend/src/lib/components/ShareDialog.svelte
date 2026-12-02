@@ -82,15 +82,37 @@
 	});
 </script>
 
-<div class="fixed inset-0 z-20 grid place-items-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Bagikan">
-	<div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_#000000aa]">
-		<div class="flex items-center gap-2 border-b border-edge px-4 py-2.5">
-			<span class="font-semibold">Bagikan</span>
-			<span class="text-[11px] text-dim">{app.collection.name}</span>
-			<button class="ml-auto text-dim hover:text-ink" onclick={onclose} aria-label="Tutup">×</button>
+<div
+	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
+	role="dialog"
+	aria-modal="true"
+	aria-label="Bagikan"
+>
+	<div
+		class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
+	>
+		<div class="flex items-center gap-2.5 border-b border-edge px-4 py-3">
+			<span
+				class="grid size-7 flex-none place-items-center rounded-lg bg-accent-soft text-accent"
+				aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+					<circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+					<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+				</svg>
+			</span>
+			<div class="min-w-0">
+				<p class="text-sm font-semibold leading-tight">Bagikan</p>
+				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
+			</div>
+			<button
+				class="icon-btn ml-auto size-7 text-[15px]"
+				onclick={onclose}
+				aria-label="Tutup"
+				title="Tutup">×</button
+			>
 		</div>
 
-		<div class="flex gap-1 border-b border-edge bg-panel/30 px-3 py-1">
+		<div class="flex gap-1 border-b border-edge bg-panel/30 px-3 py-1.5">
 			{#each [{ id: 'members', label: 'Anggota' }, { id: 'link', label: 'Link publik' }] as t (t.id)}
 				<button class="tab {tab === t.id ? 'tab-on' : ''}" onclick={() => (tab = t.id as Tab)}>
 					{t.label}
@@ -99,19 +121,27 @@
 		</div>
 
 		{#if error}
-			<p class="mx-4 mt-3 rounded-md border border-danger/30 bg-danger-soft px-2 py-1 text-[11px] text-danger">{error}</p>
+			<p class="mx-4 mt-3 rounded-lg border border-danger/30 bg-danger-soft px-2.5 py-1.5 text-[11px] text-danger" role="status">{error}</p>
 		{/if}
 		{#if flash}
-			<p class="mx-4 mt-3 rounded-md border border-success/30 bg-success-soft px-2 py-1 text-[11px] text-success">{flash}</p>
+			<p class="mx-4 mt-3 rounded-lg border border-success/30 bg-success-soft px-2.5 py-1.5 text-[11px] text-success" role="status">{flash}</p>
 		{/if}
 
 		<div class="min-h-0 flex-1 overflow-auto p-4">
 			{#if tab === 'members'}
 				<ul class="mb-4 space-y-1">
 					{#each members as m (m.user_id)}
-						<li class="flex items-center gap-2 text-xs">
-							<span class="flex-1 truncate">{m.email}</span>
-							<span class="rounded bg-white/10 px-2 py-0.5 text-[10px]">{m.role}</span>
+						<li class="flex items-center gap-2 rounded-lg border border-edge/60 bg-panel-2/50 px-2.5 py-1.5 text-xs transition-colors hover:border-edge">
+							<span
+								class="grid size-6 flex-none place-items-center rounded-full bg-panel-3 text-[10px] font-semibold uppercase text-dim"
+								aria-hidden="true">{m.email.slice(0, 1)}</span
+							>
+							<span class="min-w-0 flex-1 truncate">{m.email}</span>
+							<span
+								class="rounded-full border px-2 py-0.5 text-[10px] {m.role === 'owner'
+									? 'border-accent/30 bg-accent-soft text-accent'
+									: 'border-edge bg-panel-2 text-dim'}">{m.role}</span
+							>
 						</li>
 					{:else}
 						<li class="text-[11px] text-dim">Memuat…</li>
@@ -119,24 +149,24 @@
 				</ul>
 
 				{#if invites.length}
-					<p class="mb-1 text-[11px] text-dim">Undangan menunggu</p>
+					<p class="caption mb-1 uppercase">Undangan menunggu</p>
 					<ul class="mb-4 space-y-1">
 						{#each invites as i (i.email)}
-							<li class="flex items-center gap-2 text-xs text-dim">
-								<span class="flex-1 truncate">{i.email}</span>
-								<span>{i.role}</span>
-								<span class="text-[10px]">kedaluwarsa {new Date(i.expires_at * 1000).toLocaleDateString('id-ID')}</span>
+							<li class="flex items-center gap-2 rounded-lg border border-dashed border-edge/70 px-2.5 py-1.5 text-xs text-dim">
+								<span class="min-w-0 flex-1 truncate">{i.email}</span>
+								<span class="rounded-full border border-edge bg-panel-2 px-2 py-0.5 text-[10px]">{i.role}</span>
+								<span class="text-[10px] text-faint">kedaluwarsa {new Date(i.expires_at * 1000).toLocaleDateString('id-ID')}</span>
 							</li>
 						{/each}
 					</ul>
 				{/if}
 
 				{#if isOwner}
-					<div class="flex flex-wrap items-end gap-2 border-t border-edge pt-3">
+					<div class="flex flex-wrap items-end gap-2 rounded-lg border border-edge bg-panel-2/40 p-3">
 						<label class="text-[11px] text-dim">
 							Email
 							<input
-								class="mt-1 block w-56 rounded border border-edge bg-bg px-2 py-1 text-xs"
+								class="field mt-1.5 block w-56"
 								bind:value={invEmail}
 								type="email"
 								placeholder="rekan@tim.dev"
@@ -145,22 +175,22 @@
 						<label class="text-[11px] text-dim">
 							Role
 							<select
-								class="mt-1 block rounded border border-edge bg-bg px-2 py-1 text-xs"
+								class="field mt-1.5 block"
 								bind:value={invRole}
 							>
 								<option value="viewer">viewer (baca saja)</option>
 								<option value="editor">editor (bisa ubah)</option>
 							</select>
 						</label>
-						<button class="btn" onclick={invite} disabled={busy || !invEmail.trim()}>Undang</button>
+						<button class="btn btn-primary" onclick={invite} disabled={busy || !invEmail.trim()}>Undang</button>
 					</div>
 					{#if createdToken}
-						<div class="mt-3 rounded border border-edge bg-bg p-2">
-							<p class="mb-1 text-[11px] text-dim">
+						<div class="mt-3 rounded-lg border border-accent/30 bg-accent-soft p-2.5">
+							<p class="mb-1.5 text-[11px] text-dim">
 								Bagikan link ini ke yang diundang. Token hanya ditampilkan sekali.
 							</p>
 							<div class="flex gap-2">
-								<code class="min-w-0 flex-1 truncate text-[11px]">{createdToken}</code>
+								<code class="min-w-0 flex-1 truncate rounded-md bg-bg px-2 py-1.5 text-[11px] text-accent">{createdToken}</code>
 								<button class="btn" onclick={() => copy(createdToken!)}>Copy</button>
 							</div>
 						</div>
@@ -169,11 +199,11 @@
 					<p class="text-[11px] text-dim">Hanya owner yang bisa mengundang anggota.</p>
 				{/if}
 			{:else if tab === 'link'}
-				<div class="flex flex-wrap items-end gap-2">
+				<div class="flex flex-wrap items-end gap-2 rounded-lg border border-edge bg-panel-2/40 p-3">
 					<label class="text-[11px] text-dim">
 						Kedaluwarsa (jam)
 						<input
-							class="mt-1 block w-24 rounded border border-edge bg-bg px-2 py-1 text-xs"
+							class="field mt-1.5 block w-24"
 							type="number"
 							min="1"
 							max="8760"
@@ -183,23 +213,23 @@
 					<label class="text-[11px] text-dim">
 						Password (opsional)
 						<input
-							class="mt-1 block w-48 rounded border border-edge bg-bg px-2 py-1 text-xs"
+							class="field mt-1.5 block w-48"
 							type="password"
 							bind:value={linkPassword}
 							placeholder="kosongkan bila tidak perlu"
 						/>
 					</label>
-					<button class="btn" onclick={makeLink} disabled={busy}>Buat link</button>
+					<button class="btn btn-primary" onclick={makeLink} disabled={busy}>Buat link</button>
 				</div>
 
 				{#if createdLink}
-					<div class="mt-3 rounded border border-edge bg-bg p-2">
-						<p class="mb-1 text-[11px] text-dim">
+					<div class="mt-3 rounded-lg border border-success/30 bg-success-soft p-2.5">
+						<p class="mb-1.5 text-[11px] text-dim">
 							Link read-only{createdLink.has_password ? ' (butuh password)' : ''}. Secret tidak
 							ikut: nilainya diganti placeholder.
 						</p>
 						<div class="flex gap-2">
-							<code class="min-w-0 flex-1 truncate text-[11px]">{location.origin}{createdLink.url}</code>
+							<code class="min-w-0 flex-1 truncate rounded-md bg-bg px-2 py-1.5 text-[11px] text-success">{location.origin}{createdLink.url}</code>
 							<button class="btn" onclick={() => copy(createdLink!.url)}>Copy</button>
 							<a class="btn" href={createdLink.url} target="_blank" rel="noreferrer">Buka</a>
 						</div>

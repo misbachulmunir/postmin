@@ -194,7 +194,7 @@
 	{:else if request.body.type === 'form_urlencoded'}
 		<div class="min-h-0 flex-1 overflow-auto p-2">
 			{#each fieldPairs as [k, v] (k)}
-				<div class="mb-1 flex gap-1">
+				<div class="mb-1 flex items-center gap-1.5 rounded-lg px-1 py-0.5 transition-colors hover:bg-wash/[0.03]">
 					<input
 						class="field w-56"
 						value={k}
@@ -209,7 +209,7 @@
 						placeholder="value"
 						spellcheck="false"
 					/>
-					<button class="btn" aria-label="Hapus field" onclick={() => removeField(k)}>×</button>
+					<button class="icon-btn size-6 flex-none text-[13px]" aria-label="Hapus field" onclick={() => removeField(k)}>×</button>
 				</div>
 			{/each}
 			<div class="mt-1 flex gap-1.5">
@@ -220,13 +220,13 @@
 			</div>
 
 			{#if bulk}
-				<div class="mt-2 rounded-lg border border-edge bg-panel-2/60 p-2">
+				<div class="mt-2 rounded-lg border border-edge bg-panel-2/60 p-2.5 shadow-[0_8px_24px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent)]">
 					<p class="mb-1.5 text-[11px] text-dim">
 						Satu field per baris, format <code class="text-ink">key: value</code>. Baris kosong
 						diabaikan; nilai <code class="text-ink">&#123;&#123;var}}</code> tetap di-resolve server.
 					</p>
 					<textarea
-						class="h-40 w-full resize-y rounded border border-edge bg-bg p-2 font-mono text-[11.5px]"
+						class="field h-40 w-full resize-y font-mono text-[11.5px]"
 						bind:value={bulkText}
 						placeholder={BULK_HINT}
 						spellcheck="false"

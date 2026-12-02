@@ -28,7 +28,7 @@
 
 <div class="grid h-dvh place-items-center bg-bg px-4">
 	<form
-		class="w-full max-w-80 rounded-xl border border-edge bg-panel p-6 shadow-[0_24px_60px_-12px_#000000aa,0_0_0_1px_#ffffff08]"
+		class="w-full max-w-80 rounded-xl border border-edge bg-panel p-6 shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		onsubmit={submit}
 	>
 		<img

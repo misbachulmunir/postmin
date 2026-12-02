@@ -59,7 +59,7 @@
 <svelte:window onkeydown={onKey} />
 
 <div
-	class="fixed inset-0 z-30 grid place-items-center bg-black/65 p-4 backdrop-blur-[2px]"
+	class="fixed inset-0 z-30 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="presentation"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) oncancel();
@@ -67,7 +67,7 @@
 >
 	<div
 		bind:this={dialogEl}
-		class="w-full max-w-sm rounded-lg border border-edge bg-panel shadow-2xl"
+		class="w-full max-w-sm rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		role="alertdialog"
 		aria-modal="true"
 		aria-labelledby="confirm-title"
