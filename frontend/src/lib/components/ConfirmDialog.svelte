@@ -89,8 +89,18 @@
 		</div>
 
 		<div class="mt-4 flex justify-end gap-2 border-t border-edge px-4 py-3">
-			<button bind:this={cancelEl} class="btn" onclick={oncancel}>{cancelLabel}</button>
-			<button class="btn btn-danger-solid" onclick={onconfirm}>{confirmLabel}</button>
+			<button bind:this={cancelEl} class="btn" onclick={oncancel}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+				{cancelLabel}
+			</button>
+			<button class="btn btn-danger-solid" onclick={onconfirm}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+				</svg>
+				{confirmLabel}
+			</button>
 		</div>
 	</div>
 </div>

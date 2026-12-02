@@ -47,6 +47,13 @@
 		)
 	);
 	let dragging = $state(false);
+	// Panel koleksi bisa dilipat di layar lebar. Seperti lebar sidebar, ini preferensi:
+	// disimpan supaya pilihan tata letak bertahan setelah reload.
+	let collapsed = $state(localStorage.getItem('postmin.collapsed') === '1');
+	function toggleCollapsed() {
+		collapsed = !collapsed;
+		localStorage.setItem('postmin.collapsed', collapsed ? '1' : '0');
+	}
 
 	// Tinggi area response (persen dari kolom editor). Disimpan seperti lebar sidebar: ini
 	// preferensi, bukan state; diklem supaya editor dan response tidak pernah hilang.
@@ -59,24 +66,6 @@
 		)
 	);
 	let draggingResponse = $state(false);
-
-	// Mobile: the sidebar becomes an overlay drawer instead of a column.
-	let drawer = $state(false);
-
-	function startResize(e: PointerEvent) {
-		dragging = true;
-		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-	}
-	function onResize(e: PointerEvent) {
-		if (!dragging) return;
-		sidebarWidth = Math.min(MAX_SIDEBAR, Math.max(MIN_SIDEBAR, e.clientX));
-	}
-	function endResize() {
-		if (!dragging) return;
-		dragging = false;
-		localStorage.setItem('postmin.sidebar', String(sidebarWidth));
-	}
-
 	/** Splitter horizontal: persen dari tinggi kolom, bukan piksel, supaya ikut resize. */
 	let editorCol = $state<HTMLElement | null>(null);
 
@@ -96,6 +85,24 @@
 		localStorage.setItem('postmin.response', String(responseHeight));
 	}
 
+	// Mobile: the sidebar becomes an overlay drawer instead of a column.
+	let drawer = $state(false);
+
+	function startResize(e: PointerEvent) {
+		dragging = true;
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+	}
+	function onResize(e: PointerEvent) {
+		if (!dragging) return;
+		sidebarWidth = Math.min(MAX_SIDEBAR, Math.max(MIN_SIDEBAR, e.clientX));
+	}
+	function endResize() {
+		if (!dragging) return;
+		dragging = false;
+		localStorage.setItem('postmin.sidebar', String(sidebarWidth));
+	}
+
+	// Mobile: the sidebar becomes an overlay drawer instead of a column.
 	const tab = $derived(activeRequest());
 	const result = $derived(tab ? (app.results[tab.id] ?? null) : null);
 	const testRun = $derived(tab ? (app.tests[tab.id] ?? null) : null);
@@ -337,7 +344,9 @@
 		<div
 			class="z-40 flex-none {drawer
 				? 'fixed inset-y-0 left-0 shadow-2xl md:static md:shadow-none'
-				: 'hidden md:flex'}"
+				: collapsed
+					? 'hidden'
+					: 'hidden md:flex'}"
 		>
 			<Sidebar
 				onopen={(r) => {
@@ -358,9 +367,9 @@
 			type="button"
 			aria-label="Ubah lebar panel kiri ({sidebarWidth} piksel)"
 			title="Geser untuk mengubah lebar panel, klik dua kali untuk reset"
-			class="group relative hidden w-1.5 flex-none cursor-col-resize border-0 bg-transparent p-0 transition-colors hover:bg-accent/50 md:block {dragging
-				? 'bg-accent/70'
-				: ''}"
+			class="group relative hidden w-1.5 flex-none cursor-col-resize border-0 bg-transparent p-0 transition-colors hover:bg-accent/50 {collapsed
+				? 'md:hidden'
+				: 'md:block'} {dragging ? 'bg-accent/70' : ''}"
 			onpointerdown={startResize}
 			onpointermove={onResize}
 			onpointerup={endResize}
@@ -400,8 +409,28 @@
 				<button
 					class="icon-btn my-auto ml-2 flex-none md:hidden"
 					aria-label="Buka panel koleksi"
-					onclick={() => (drawer = true)}>☰</button
+					onclick={() => (drawer = true)}
 				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+						<path d="M4 6h16M4 12h16M4 18h16" />
+					</svg>
+				</button>
+				<!-- Desktop: lipat panel koleksi untuk memberi ruang ke editor. -->
+				<button
+					class="icon-btn my-auto ml-2 hidden flex-none md:inline-flex"
+					aria-label={collapsed ? 'Tampilkan panel koleksi' : 'Sembunyikan panel koleksi'}
+					title={collapsed ? 'Tampilkan panel koleksi' : 'Sembunyikan panel koleksi'}
+					aria-pressed={collapsed}
+					onclick={toggleCollapsed}
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						{#if collapsed}
+							<rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M6 10l2 2-2 2" />
+						{:else}
+							<rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M13 10l-2 2 2 2" />
+						{/if}
+					</svg>
+				</button>
 				{#each app.tabs as t (t.id)}
 					{@const on = app.activeId === t.id}
 					<div
@@ -420,14 +449,18 @@
 						></span>
 						<button
 							class="max-w-40 truncate py-2.5 text-[12px] {on ? 'font-medium text-ink' : ''}"
-							aria-pressed={on}
+							aria-current={on ? 'true' : undefined}
 							onclick={() => (app.activeId = t.id)}>{t.name}</button
 						>
 						<button
 							class="icon-btn flex-none opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
 							aria-label="Tutup {t.name}"
-							onclick={() => closeTab(t.id)}>×</button
+							onclick={() => closeTab(t.id)}
 						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+								<path d="M6 6l12 12M18 6L6 18" />
+							</svg>
+						</button>
 					</div>
 				{/each}
 				<button
@@ -435,15 +468,23 @@
 					onclick={addRequest}
 					aria-label="Request baru"
 					title="Request baru"
-					>+</button
 				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+				</button>
 				{#if app.tabs.length > 1}
-					<button
-						class="ml-auto flex-none px-3 text-[11px] text-dim transition-colors hover:text-ink"
-						onclick={closeAllTabs}
-						title="Tutup semua tab"
-						aria-label="Tutup semua tab">Tutup semua</button
-					>
+						<button
+							class="ml-auto flex items-center gap-1.5 flex-none px-3 text-[11px] text-dim transition-colors hover:text-ink"
+							onclick={closeAllTabs}
+							title="Tutup semua tab"
+							aria-label="Tutup semua tab"
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+								<path d="M6 6l12 12M18 6L6 18" />
+							</svg>
+							Tutup semua
+						</button>
 				{/if}
 			</div>
 
@@ -461,9 +502,11 @@
 						>
 							{#each METHODS as m (m)}<option value={m} class="text-ink">{m}</option>{/each}
 						</select>
-						<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-faint"
-							>▾</span
-						>
+						<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-faint">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+								<path d="m6 9 6 6 6-6" />
+							</svg>
+						</span>
 					</div>
 					<VarInput
 						class="flex-1 {missing.length ? 'ring-1 ring-warn/60 rounded-md' : ''}"
@@ -484,6 +527,9 @@
 							></span>
 							Mengirim…
 						{:else}
+							<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M6 4l14 8-14 8V4Z" />
+							</svg>
 							Send
 						{/if}
 					</button>
@@ -494,7 +540,9 @@
 						class="flex flex-none items-start gap-2 border-b border-warn/25 bg-warn-soft px-3 py-1.5 text-[11px] text-warn"
 						role="status"
 					>
-						<span aria-hidden="true">⚠</span>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 size-3.5 flex-none" aria-hidden="true">
+							<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+						</svg>
 						<span>
 							Variabel tidak terdefinisi: <span class="font-mono">{missing.join(', ')}</span>. Tambahkan di
 							tab Env.
@@ -572,11 +620,20 @@
 										<button
 											class="icon-btn flex-none"
 											aria-label="Hapus param {k || i + 1}"
-											onclick={() => removeQuery(i)}>×</button
+											onclick={() => removeQuery(i)}
 										>
+											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+												<path d="M6 6l12 12M18 6L6 18" />
+											</svg>
+										</button>
 									</div>
 								{/each}
-								<button class="btn mt-1.5 ml-6" onclick={addQuery}>+ Param</button>
+								<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addQuery}>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+										<path d="M12 5v14M5 12h14" />
+									</svg>
+									+ Param
+								</button>
 								{#if urlVars.length}
 									<p class="mt-2 ml-6 text-[11px] text-dim">
 										Variabel di URL: <span class="font-mono text-ink/80">{urlVars.join(', ')}</span>
@@ -652,11 +709,20 @@
 										<button
 											class="icon-btn flex-none"
 											aria-label="Hapus header {h[0] || i + 1}"
-											onclick={() => removeHeader(i)}>×</button
+											onclick={() => removeHeader(i)}
 										>
+											<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+												<path d="M6 6l12 12M18 6L6 18" />
+											</svg>
+										</button>
 									</div>
 								{/each}
-								<button class="btn mt-1.5 ml-6" onclick={addHeader}>+ Header</button>
+								<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addHeader}>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
+										<path d="M12 5v14M5 12h14" />
+									</svg>
+									+ Header
+								</button>
 							</div>
 						{:else if editorTab === 'auth'}
 							<div class="flex min-h-0 flex-col">
@@ -727,21 +793,28 @@
 					</div>
 				</div>
 			{:else}
-				<div class="grid flex-1 place-items-center px-6">
-					<div class="max-w-sm text-center">
-						<p
-							class="mx-auto mb-4 grid size-12 place-items-center rounded-xl border border-edge bg-panel text-lg text-dim shadow-lg"
-							aria-hidden="true"
-						>
-							⇥
-						</p>
-						<p class="mb-1 text-[13px] font-medium">Belum ada tab terbuka.</p>
-						<p class="mb-4 text-[11.5px] text-dim">
-							Pilih endpoint di panel kiri, atau buat request baru.
-						</p>
-						<button class="btn btn-primary mx-auto" onclick={addRequest}>Buat request baru</button>
+					<div class="grid flex-1 place-items-center px-6">
+						<div class="max-w-sm text-center">
+							<p
+								class="mx-auto mb-4 grid size-12 place-items-center rounded-xl border border-edge bg-panel text-dim shadow-lg"
+								aria-hidden="true"
+							>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+									<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 17l5-5-5-5M15 12H3" />
+								</svg>
+							</p>
+							<p class="mb-1 text-[13px] font-medium">Belum ada tab terbuka.</p>
+							<p class="mb-4 text-[11.5px] text-dim">
+								Pilih endpoint di panel kiri, atau buat request baru.
+							</p>
+							<button class="btn btn-primary mx-auto" onclick={addRequest}>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+									<path d="M12 5v14M5 12h14" />
+								</svg>
+								Buat request baru
+							</button>
+						</div>
 					</div>
-				</div>
 			{/if}
 		</main>
 	</div>

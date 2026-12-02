@@ -43,8 +43,18 @@
 		>
 			{#each app.environments as e, i (e.name + i)}<option value={i}>{e.name}</option>{/each}
 		</select>
-		<button class="btn" onclick={addVar}>+ Variabel</button>
-		<button class="btn ml-auto" onclick={saveEnvironment}>Simpan</button>
+		<button class="btn" onclick={addVar}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+				<path d="M12 5v14M5 12h14" />
+			</svg>
+			+ Variabel
+		</button>
+		<button class="btn ml-auto" onclick={saveEnvironment}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+				<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" /><path d="M17 21v-8H7v8M7 3v5h8" />
+			</svg>
+			Simpan
+		</button>
 	</div>
 
 	<div class="min-h-0 flex-1 overflow-auto p-3 pb-12">
@@ -82,7 +92,11 @@
 					>
 						{v.secret ? 'secret' : 'biasa'}
 					</button>
-					<button class="icon-btn size-6 flex-none text-[13px]" aria-label="Hapus variabel {key}" onclick={() => removeVar(key)}>×</button>
+					<button class="icon-btn size-6 flex-none" aria-label="Hapus variabel {key}" onclick={() => removeVar(key)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" />
+						</svg>
+					</button>
 				</div>
 			{/each}
 		{/if}

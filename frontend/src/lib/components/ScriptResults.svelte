@@ -45,7 +45,13 @@
 			disabled={!run}
 			onclick={() => (open = !open)}
 		>
-			{expanded ? '▾' : '▸'}
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+				{#if expanded}
+					<path d="m6 9 6 6 6-6" />
+				{:else}
+					<path d="m9 6 6 6-6 6" />
+				{/if}
+			</svg>
 		</button>
 		<span class="text-[11.5px] font-semibold">Tests</span>
 		<span class="rounded-full border px-2 py-0.5 font-mono text-[10.5px] {badge}">
@@ -69,10 +75,12 @@
 			title={!result ? 'Kirim request dulu' : 'Jalankan skrip tests pada response ini'}
 		>
 			{#if running}
-				<span class="size-3 animate-spin rounded-full border-2 border-edge-strong border-t-accent"
-				></span>
+				<span class="size-3 animate-spin rounded-full border-2 border-edge-strong border-t-accent"></span>
 				Menjalankan…
 			{:else}
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 4l14 8-14 8V4Z" />
+				</svg>
 				Jalankan tests
 			{/if}
 		</button>

@@ -82,7 +82,11 @@
 				<p class="text-sm font-semibold leading-tight">Riwayat versi</p>
 				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
 			</div>
-			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
+			<button class="icon-btn ml-auto size-7" onclick={onclose} aria-label="Tutup" title="Tutup">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
 		</div>
 
 		{#if error}
@@ -109,7 +113,12 @@
 								{fmt(v.created_at)}{v.author ? ` · ${v.author}` : ''}
 							</span>
 							<span class="text-[10px] tabular-nums text-faint">{kb(v.size)}</span>
-							<button class="btn" onclick={() => restore(v.version)} disabled={busy}>Pulihkan</button>
+							<button class="btn" onclick={() => restore(v.version)} disabled={busy}>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+									<path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" />
+								</svg>
+								Pulihkan
+							</button>
 						</li>
 					{/each}
 				</ul>

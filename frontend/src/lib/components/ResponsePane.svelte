@@ -110,9 +110,23 @@
 			{/if}
 			<div class="ml-auto flex gap-1.5">
 				<button class="btn" onclick={copy} title="Salin body response ke clipboard">
+					{#if copied}
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M20 6 9 17l-5-5" />
+						</svg>
+					{:else}
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+						</svg>
+					{/if}
 					{copied ? '✓ Tersalin' : 'Copy'}
 				</button>
-				<button class="btn" onclick={save} title="Unduh body response sebagai file">Save</button>
+				<button class="btn" onclick={save} title="Unduh body response sebagai file">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5M12 15V3" />
+					</svg>
+					Save
+				</button>
 			</div>
 		{:else}
 			<span class="text-[11.5px] text-faint">

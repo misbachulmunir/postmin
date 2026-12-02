@@ -121,7 +121,11 @@
 				<p class="text-sm font-semibold leading-tight">Export / Import</p>
 				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
 			</div>
-			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
+			<button class="icon-btn ml-auto size-7" onclick={onclose} aria-label="Tutup" title="Tutup">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
 		</div>
 
 		{#if error}
@@ -147,8 +151,18 @@
 						<option value="folder">YAML per request</option>
 						<option value="curl">cURL</option>
 					</select>
-					<button class="btn" onclick={previewExport}>Pratinjau</button>
-					<button class="btn" onclick={downloadExport} disabled={!exportPreview}>Unduh</button>
+					<button class="btn" onclick={previewExport}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />
+						</svg>
+						Pratinjau
+					</button>
+					<button class="btn" onclick={downloadExport} disabled={!exportPreview}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5M12 15V3" />
+						</svg>
+						Unduh
+					</button>
 				</div>
 				{#if exportPreview}
 					<pre class="mt-2.5 max-h-40 overflow-auto rounded-md border border-edge bg-bg p-2.5 font-mono text-[10.5px] leading-relaxed text-dim">{exportPreview.slice(0, 4000)}</pre>
@@ -176,6 +190,9 @@
 						placeholder="Nama koleksi"
 					/>
 					<label class="btn cursor-pointer">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z" />
+						</svg>
 						Pilih file…
 						<input
 							type="file"
@@ -195,6 +212,9 @@
 					aria-label="Isi import"
 				></textarea>
 				<button class="btn btn-primary mt-2.5" onclick={doImport} disabled={busy || !importContent.trim()}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M12 3v12" /><path d="M7 8l5-5 5 5" /><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3" />
+					</svg>
 					Import
 				</button>
 			</div>

@@ -28,16 +28,16 @@
 */
 
 @theme {
-	--color-bg: #080b12;
-	--color-sidebar: #0c1119;
-	--color-panel: #111725;
-	--color-panel-2: #171f2e;
-	--color-panel-3: #212c3e;
+	--color-bg: #0a0e15;
+	--color-sidebar: #0d1220;
+	--color-panel: #101828;
+	--color-panel-2: #161f33;
+	--color-panel-3: #1d2942;
 	--color-edge: #223049;
 	--color-edge-strong: #34466a;
 
-	--color-ink: #e9eef8;
-	--color-dim: #98a6bd;
+	--color-ink: #eaf0fb;
+	--color-dim: #9aa8c0;
 	--color-faint: #5f718c;
 
 	/* Brand orange, sampled from the logo (#fe5e20 → #ffa125 ramp). White on this

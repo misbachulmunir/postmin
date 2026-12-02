@@ -94,9 +94,15 @@
 						onclick={() => toggle(path)}
 						aria-expanded={open}
 					>
-						<span class="w-2.5 flex-none text-[9px] text-faint" aria-hidden="true"
-							>{open ? '▾' : '▸'}</span
-						>
+						<span class="w-2.5 flex-none text-faint" aria-hidden="true">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-2.5">
+								{#if open}
+									<path d="m6 9 6 6 6-6" />
+								{:else}
+									<path d="m9 6 6 6-6 6" />
+								{/if}
+							</svg>
+						</span>
 						{#if key !== null}<span class="text-info">{key}</span><span class="text-faint">:</span>{/if}
 						<span class="text-faint">{open ? (typeOf(value) === 'array' ? '[' : '{') : preview(value)}</span>
 					</button>
@@ -111,7 +117,10 @@
 							style="padding-left: {(depth + 1) * 14 + 12}px"
 							onclick={() => (limit += 500)}
 						>
-							… {entries.length - limit} node lagi
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3 inline-block" aria-hidden="true">
+								<path d="M12 5v14M5 12h14" />
+							</svg>
+							{entries.length - limit} node lagi
 						</button>
 					{/if}
 					<div style="padding-left: {depth * 14 + 12}px" class="text-faint">

@@ -80,7 +80,11 @@
 				<p class="text-sm font-semibold leading-tight">Collection Runner</p>
 				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
 			</div>
-			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
+			<button class="icon-btn ml-auto size-7" onclick={onclose} aria-label="Tutup" title="Tutup">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
 		</div>
 
 		{#if error}
@@ -111,6 +115,9 @@
 					<input type="checkbox" class="size-3.5 accent-(--color-accent)" bind:checked={scripts} /> jalankan skrip
 				</label>
 				<button class="btn btn-primary" onclick={start} disabled={busy}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M6 4l14 8-14 8V4Z" />
+					</svg>
 					{busy ? 'Menjalankan…' : 'Jalankan'}
 				</button>
 				{#if started}
@@ -140,9 +147,15 @@
 						</span>
 						<span class="tabular-nums text-dim">{done.report.duration_ms} ms</span>
 						<a class="btn ml-auto" href={runnerApi.junitUrl(started!.run_id)} download="junit.xml">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5M12 15V3" />
+							</svg>
 							Unduh JUnit
 						</a>
 						<button class="btn" onclick={() => copy(done!.failures.join('\n'))} disabled={!done.failures.length}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+							</svg>
 							Copy kegagalan
 						</button>
 					</div>

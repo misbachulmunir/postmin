@@ -82,6 +82,7 @@ assert(true, 'history menampilkan request terakhir');
 
 // logout lalu login lagi: koleksi harus tetap ada (persisten di DB, bukan localStorage)
 await page.getByRole('button', { name: 'Keluar', exact: true }).click();
+await page.locator('[role="alertdialog"]').getByRole('button', { name: 'Keluar', exact: true }).click();
 await page.waitForSelector('form', { timeout: 10000 });
 assert(true, 'logout benar-benar menghapus session');
 

@@ -628,7 +628,7 @@ function toCoreAuth(a: Auth): unknown {
 }
 
 /** Body dikirim sebagai teks; auth dan header diterapkan server-side oleh /proxy/send. */
-function buildBody(r: ReqDef): string | null {
+export function buildBody(r: ReqDef): string | null {
 	switch (r.body.type) {
 		case 'json':
 		case 'raw':

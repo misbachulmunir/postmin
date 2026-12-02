@@ -1,25 +1,33 @@
 <script lang="ts">
 	import {
 		app,
+		activeEnv,
+		activeRequest,
 		addFolder,
+		addRequest,
 		createCollection,
 		deleteCollection,
 		deleteFolderLocal,
 		deleteRequestLocal,
 		deleteRequestsLocal,
+		duplicateRequest,
 		loadWorkspaces,
 		logout,
 		moveRequest,
 		moveRequests,
 		openCollection,
+		persist,
 		renameCollection,
 		renameFolder,
 		renameRequest,
 		saveCollection,
 		toggleTheme,
 		getTheme
-	} from '#lib/state.svelte';	import { dataApi } from '#lib/api';
-	import type { Folder, HistoryEntry, ReqDef } from '#lib/types';
+	} from '#lib/state.svelte';
+	import { dataApi } from '#lib/api';
+	import { toCurl } from '#lib/curl';
+	import { chainFor, resolveInherited } from '#lib/scope';
+	import type { Folder, HistoryEntry, Method, ReqDef } from '#lib/types';
 	import Tree from '#lib/components/Tree.svelte';
 	import EnvEditor from '#lib/components/EnvEditor.svelte';
 	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
@@ -219,6 +227,45 @@
 	async function renameReq(r: ReqDef, _path: string[], name: string) {
 		if (renameRequest(r, name)) await saveCollection();
 	}
+	async function duplicate(r: ReqDef, path: string[]) {
+		if (duplicateRequest(r, path)) await saveCollection();
+	}
+	/**
+	 * cURL yang dikirim sama persis dengan tombol Send: variabel environment sudah diganti,
+	 * header/auth warisan digabung, dan header yang di-uncheck di request ini dibuang.
+	 */
+	function curlFor(r: ReqDef): string {
+		const inherited = resolveInherited(chainFor(app.collection, r.id));
+		return toCurl(r, activeEnv().vars, {
+			headers: inherited.headers
+				.filter(
+					(h) =>
+						!(r.disabled_headers ?? []).some(
+							(d) => d.trim().toLowerCase() === h.name.trim().toLowerCase()
+						)
+				)
+				.map((h) => ({ name: h.name, value: h.value })),
+			auth: inherited.auth.auth,
+			disabled: r.disabled_headers
+		});
+	}
+	/**
+	 * History menyimpan method + URL, bukan definisi request. Mengisi tab aktif (atau tab
+	 * baru kalau belum ada) dengan URL itu memungkinkan kirim ulang tanpa mengetik lagi.
+	 */
+	function fillFromHistory(h: HistoryEntry) {
+		let target = activeRequest();
+		if (!target) {
+			addRequest();
+			target = activeRequest();
+			if (!target) return;
+		}
+		target.method = h.method as Method;
+		target.url = h.url;
+		persist(target);
+		app.sidebar = 'collection';
+		onopen(target);
+	}
 
 	const TABS = [
 		{ id: 'collection', label: 'Koleksi' },
@@ -252,7 +299,7 @@
 				class="size-7 flex-none rounded-lg object-cover shadow-md ring-1 ring-edge"
 				aria-hidden="true"
 			/>
-			<span class="text-[15px] font-semibold tracking-tight">Postmin</span>
+			<span class="text-[15px] font-semibold tracking-tight">postmin</span>
 			<span class="ml-auto flex items-center gap-1">
 				<button
 					class="icon-btn"
@@ -276,11 +323,20 @@
 						class="icon-btn"
 						title="Keluar dari {app.user.email}"
 						aria-label="Keluar"
-						onclick={() => (confirmingLogout = true)}>⏻</button
+						onclick={() => (confirmingLogout = true)}
 					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M12 2v10" />
+							<path d="M18.4 6.6a9 9 0 1 1-12.8 0" />
+						</svg>
+					</button>
 				{/if}
 				{#if onclose}
-					<button class="icon-btn md:hidden" aria-label="Tutup panel" onclick={onclose}>×</button>
+					<button class="icon-btn md:hidden" aria-label="Tutup panel" onclick={onclose}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" />
+						</svg>
+					</button>
 				{/if}
 			</span>
 		</div>
@@ -310,25 +366,57 @@
 					class="btn btn-primary {app.dirty || !app.activeCollectionId ? 'ring-1 ring-accent/50' : ''}"
 					onclick={saveCollection}
 					title="Simpan koleksi ke server (⌘S)"
-					disabled={!app.dirty && !!app.activeCollectionId}>Simpan</button
+					disabled={!app.dirty && !!app.activeCollectionId}
 				>
-				<button class="btn" onclick={onshare} title="Bagikan koleksi">Bagikan</button>
-				<button class="btn" onclick={ontransfer} title="Export / Import koleksi">Export</button>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+						<path d="M17 21v-8H7v8M7 3v5h8" />
+					</svg>
+					Simpan
+				</button>
+				<button class="btn" onclick={onshare} title="Bagikan koleksi">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<circle cx="18" cy="5" r="3" />
+						<circle cx="6" cy="12" r="3" />
+						<circle cx="18" cy="19" r="3" />
+						<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+					</svg>
+					Bagikan
+				</button>
+				<button class="btn" onclick={ontransfer} title="Export / Import koleksi">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+						<path d="m7 10 5 5 5-5M12 15V3" />
+					</svg>
+					Export
+				</button>
 			</div>
 
 			<div class="flex items-center gap-1">
 				<button class="btn flex-1 px-2" onclick={onrun} title="Jalankan semua request koleksi ini">
-					<span aria-hidden="true">▶</span> Jalankan
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="m6 4 14 8-14 8V4Z" />
+					</svg>
+					Jalankan
 				</button>
 				<button class="btn flex-1 px-2" onclick={onhistory} title="Riwayat versi koleksi">
-					<span aria-hidden="true">⟲</span> Versi
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+						<path d="M3 3v5h5M12 7v5l3 3" />
+					</svg>
+					Versi
 				</button>
 				<button
 					class="btn btn-danger px-2"
 					onclick={removeCollection}
 					title="Hapus koleksi ini beserta riwayat versinya"
-					disabled={!app.activeCollectionId}>Hapus</button
+					disabled={!app.activeCollectionId}
 				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+					</svg>
+					Hapus
+				</button>
 			</div>
 		{/if}
 
@@ -383,21 +471,35 @@
 						class="icon-btn"
 						title="Header & auth koleksi"
 						aria-label="Setelan koleksi"
-						onclick={() => (scopePath = null)}>⚙</button
+						onclick={() => (scopePath = null)}
 					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<circle cx="12" cy="12" r="3" />
+							<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+						</svg>
+					</button>
 					<button
 						class="icon-btn"
 						title="Gabung koleksi lain ke koleksi ini"
 						aria-label="Gabung koleksi"
 						disabled={app.collections.length < 2 || !app.activeCollectionId}
-						onclick={() => (merging = true)}>⇄</button
+						onclick={() => (merging = true)}
 					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
+						</svg>
+					</button>
 					<button
 						class="icon-btn"
 						title="Buat koleksi baru"
 						aria-label="Koleksi baru"
-						onclick={() => (creating = true)}>＋</button
+						onclick={() => (creating = true)}
 					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7" />
+							<path d="M12 11v6M9 14h6" />
+						</svg>
+					</button>
 				</span>
 			</div>
 			<Tree
@@ -413,6 +515,8 @@
 				onmove={move}
 				onmovemany={moveMany}
 				ondeletemany={removeMany}
+				onduplicate={duplicate}
+				{curlFor}
 			/>
 			{:else if app.sidebar === 'history'}
 				<div class="h-full overflow-y-auto py-1.5 pb-12">
@@ -430,18 +534,27 @@
 						</div>
 					{:else}
 						{#each history as h (h.id)}
-							<div
-								class="group flex items-center gap-2 mx-1.5 rounded-md border-b border-edge/40 px-2 py-1.5 text-[11px] transition-colors hover:bg-wash/5"
+							<!-- Seluruh baris adalah tombol: isi request dengan method + URL entri ini. -->
+							<button
+								class="group flex w-[calc(100%-0.75rem)] items-center gap-2 mx-1.5 rounded-md border-b border-edge/40 px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-wash/5"
+								title="Isi request dengan {h.method} {h.url}"
+								aria-label="Isi request dari history {h.method} {h.url}"
+								onclick={() => fillFromHistory(h)}
 							>
 								<span class="w-12 flex-none font-mono text-[10px] font-bold text-dim">{h.method}</span>
-								<span class="min-w-0 flex-1 truncate" title={h.url}>{h.url}</span>
+								<span class="min-w-0 flex-1 truncate">{h.url}</span>
 								<span
 									class="rounded px-1 font-mono text-[10px] font-bold tabular-nums {h.status && h.status < 400
 										? 'bg-success-soft text-success'
 										: 'bg-danger-soft text-danger'}">{h.status ?? 'ERR'}</span
 								>
 								<span class="tabular-nums text-faint">{fmtTime(h.created_at)}</span>
-							</div>
+								<span class="flex-none text-dim opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5">
+										<path d="M5 12h14M13 6l6 6-6 6" />
+									</svg>
+								</span>
+							</button>
 						{/each}
 					{/if}
 				</div>

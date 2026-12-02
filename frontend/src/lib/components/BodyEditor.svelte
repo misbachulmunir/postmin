@@ -209,12 +209,24 @@
 						placeholder="value"
 						spellcheck="false"
 					/>
-					<button class="icon-btn size-6 flex-none text-[13px]" aria-label="Hapus field" onclick={() => removeField(k)}>×</button>
+					<button class="icon-btn size-6 flex-none" aria-label="Hapus field" onclick={() => removeField(k)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" />
+						</svg>
+					</button>
 				</div>
 			{/each}
 			<div class="mt-1 flex gap-1.5">
-				<button class="btn" onclick={addField}>+ Field</button>
+				<button class="btn" onclick={addField}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+					+ Field
+				</button>
 				<button class="btn ml-auto" onclick={openBulk} aria-label="Bulk edit field">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M4 6h16M4 12h16M4 18h10" />
+					</svg>
 					Bulk edit
 				</button>
 			</div>
@@ -237,9 +249,17 @@
 					{/if}
 					<div class="mt-1.5 flex gap-1.5">
 						<button class="btn btn-primary" onclick={applyBulk} aria-label="Terapkan bulk edit">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M20 6 9 17l-5-5" />
+							</svg>
 							Terapkan
 						</button>
-						<button class="btn" onclick={() => (bulk = false)}>Batal</button>
+						<button class="btn" onclick={() => (bulk = false)}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+								<path d="M6 6l12 12M18 6L6 18" />
+							</svg>
+							Batal
+						</button>
 					</div>
 				</div>
 			{/if}
@@ -268,6 +288,9 @@
 							<span class="text-faint">· {p.file.content_type}</span>
 						</span>
 						<label class="btn flex-none cursor-pointer">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" />
+							</svg>
 							Ganti…
 							<input type="file" class="hidden" onchange={(e) => pickFile(i, e)} />
 						</label>
@@ -275,8 +298,12 @@
 							class="btn flex-none"
 							aria-label="Jadikan field teks {p.name || i + 1}"
 							title="Ganti isi file dengan teks"
-							onclick={() => toTextPart(i)}>Teks</button
-						>
+							onclick={() => toTextPart(i)}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M4 7V4h16v3M9 20h6M12 4v16" />
+							</svg>
+							Teks
+						</button>
 					{:else}
 						<VarInput
 							class="flex-1"
@@ -286,18 +313,33 @@
 							label="Nilai field {p.name || i + 1}"
 						/>
 						<label class="btn flex-none cursor-pointer">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" />
+							</svg>
 							File…
 							<input type="file" class="hidden" onchange={(e) => pickFile(i, e)} />
 						</label>
 					{/if}
-					<button class="icon-btn flex-none" aria-label="Hapus field {p.name || i + 1}" onclick={() => removePart(i)}
-						>×</button
-					>
+					<button class="icon-btn flex-none" aria-label="Hapus field {p.name || i + 1}" onclick={() => removePart(i)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18" />
+						</svg>
+					</button>
 				</div>
 			{/each}
 			<div class="mt-1 flex gap-1.5">
-				<button class="btn" onclick={() => addPart(false)}>+ Field</button>
-				<button class="btn" onclick={() => addPart(true)}>+ File</button>
+				<button class="btn" onclick={() => addPart(false)}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+					+ Field
+				</button>
+				<button class="btn" onclick={() => addPart(true)}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M12 12v6M9 15h6" />
+					</svg>
+					+ File
+				</button>
 			</div>
 		</div>
 	{:else}

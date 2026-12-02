@@ -72,8 +72,16 @@
 		</div>
 
 		<div class="mt-4 flex justify-end gap-2 border-t border-edge px-4 py-3">
-			<button class="btn" onclick={onclose}>Batal</button>
+			<button class="btn" onclick={onclose}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+				Batal
+			</button>
 			<button class="btn btn-primary" onclick={merge} disabled={busy || chosen === null}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
+				</svg>
 				{busy ? 'Menggabung…' : 'Gabung'}
 			</button>
 		</div>

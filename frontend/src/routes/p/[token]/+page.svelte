@@ -85,7 +85,10 @@
 					aria-label="Password link"
 				/>
 			</label>
-			<button class="rounded bg-accent px-3 py-1.5 text-xs font-bold text-black" type="submit">
+			<button class="btn btn-primary px-3 py-1.5 text-xs" type="submit">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+				</svg>
 				Buka
 			</button>
 		</form>
@@ -99,9 +102,17 @@
 						class="flex w-full items-center gap-2 rounded border border-edge bg-panel px-3 py-2 text-left text-xs hover:bg-wash/5"
 						onclick={() => (openId = openId === r._key ? null : r._key)}
 					>
-						<span class="w-14 flex-none font-mono text-[10px] font-bold text-accent">{r.method}</span>
-						<span class="truncate">{r.name}</span>
-						<span class="ml-auto text-[10px] text-dim">{openId === r._key ? '▾' : '▸'}</span>
+					<span class="w-14 flex-none font-mono text-[10px] font-bold text-accent">{r.method}</span>
+					<span class="truncate">{r.name}</span>
+					<span class="ml-auto text-faint" aria-hidden="true">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+							{#if openId === r._key}
+								<path d="m6 9 6 6 6-6" />
+							{:else}
+								<path d="m9 6 6 6-6 6" />
+							{/if}
+						</svg>
+					</span>
 					</button>
 					{#if openId === r._key}
 						<pre class="mt-1 overflow-auto rounded border border-edge bg-bg p-2 font-mono text-[11px] whitespace-pre-wrap">{r.url}</pre>

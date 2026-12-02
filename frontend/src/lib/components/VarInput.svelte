@@ -208,6 +208,9 @@
 								insert(m.name);
 							}}
 						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none text-faint" aria-hidden="true">
+								<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1" />
+							</svg>
 							<span class="font-mono">{'{'}{'{'}{m.name}{'}'}{'}'}</span>
 							<span class="ml-auto text-[10px] text-dim">{m.hint}</span>
 						</button>

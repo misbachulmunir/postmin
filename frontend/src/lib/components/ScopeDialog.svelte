@@ -56,7 +56,11 @@
 				<p class="text-sm font-semibold leading-tight">{title}</p>
 				{#if subtitle}<p class="truncate text-[11px] text-dim">{subtitle}</p>{/if}
 			</div>
-			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
+			<button class="icon-btn ml-auto size-7" onclick={onclose} aria-label="Tutup" title="Tutup">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
 		</div>
 
 		<div class="min-h-0 flex-1 overflow-auto p-4">
@@ -104,11 +108,19 @@
 						<button
 							class="icon-btn flex-none"
 							aria-label="Hapus header warisan {headers[i][0] || i + 1}"
-							onclick={() => removeHeader(i)}>×</button
-						>
+							onclick={() => removeHeader(i)}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+								<path d="M6 6l12 12M18 6L6 18" />
+							</svg>
+						</button>
 					</div>
 				{/each}
-				<button class="btn mt-1.5" onclick={addHeader}>+ Header</button>
+				<button class="btn mt-1.5" onclick={addHeader}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+					+ Header
+				</button>
 			</div>
 
 			<!-- Auth -->
@@ -137,7 +149,12 @@
 		</div>
 
 		<div class="flex justify-end gap-2 border-t border-edge px-4 py-3">
-			<button class="btn btn-primary" onclick={onclose}>Selesai</button>
+			<button class="btn btn-primary" onclick={onclose}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M20 6 9 17l-5-5" />
+				</svg>
+				Selesai
+			</button>
 		</div>
 	</div>
 </div>

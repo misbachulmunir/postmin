@@ -105,11 +105,14 @@
 				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
 			</div>
 			<button
-				class="icon-btn ml-auto size-7 text-[15px]"
+				class="icon-btn ml-auto size-7"
 				onclick={onclose}
 				aria-label="Tutup"
-				title="Tutup">×</button
-			>
+				title="Tutup">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+			</button>
 		</div>
 
 		<div class="flex gap-1 border-b border-edge bg-panel/30 px-3 py-1.5">
@@ -182,7 +185,12 @@
 								<option value="editor">editor (bisa ubah)</option>
 							</select>
 						</label>
-						<button class="btn btn-primary" onclick={invite} disabled={busy || !invEmail.trim()}>Undang</button>
+						<button class="btn btn-primary" onclick={invite} disabled={busy || !invEmail.trim()}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7" />
+						</svg>
+						Undang
+					</button>
 					</div>
 					{#if createdToken}
 						<div class="mt-3 rounded-lg border border-accent/30 bg-accent-soft p-2.5">
@@ -191,7 +199,12 @@
 							</p>
 							<div class="flex gap-2">
 								<code class="min-w-0 flex-1 truncate rounded-md bg-bg px-2 py-1.5 text-[11px] text-accent">{createdToken}</code>
-								<button class="btn" onclick={() => copy(createdToken!)}>Copy</button>
+								<button class="btn" onclick={() => copy(createdToken!)}>
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+										<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+									</svg>
+									Copy
+								</button>
 							</div>
 						</div>
 					{/if}
@@ -219,7 +232,12 @@
 							placeholder="kosongkan bila tidak perlu"
 						/>
 					</label>
-					<button class="btn btn-primary" onclick={makeLink} disabled={busy}>Buat link</button>
+					<button class="btn btn-primary" onclick={makeLink} disabled={busy}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+						</svg>
+						Buat link
+					</button>
 				</div>
 
 				{#if createdLink}
@@ -230,8 +248,18 @@
 						</p>
 						<div class="flex gap-2">
 							<code class="min-w-0 flex-1 truncate rounded-md bg-bg px-2 py-1.5 text-[11px] text-success">{location.origin}{createdLink.url}</code>
-							<button class="btn" onclick={() => copy(createdLink!.url)}>Copy</button>
-							<a class="btn" href={createdLink.url} target="_blank" rel="noreferrer">Buka</a>
+							<button class="btn" onclick={() => copy(createdLink!.url)}>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+									<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+								</svg>
+								Copy
+							</button>
+							<a class="btn" href={createdLink.url} target="_blank" rel="noreferrer">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+									<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+								</svg>
+								Buka
+							</a>
 						</div>
 					</div>
 				{/if}

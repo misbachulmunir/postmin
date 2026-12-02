@@ -128,6 +128,26 @@ export function addRequest() {
 }
 
 /**
+ * Duplikat satu request tepat setelah aslinya, di folder yang sama. Nama diberi akhiran
+ * angka unik supaya tree tetap mudah dibedakan, dan tab duplikat langsung dibuka.
+ * Pemanggil yang menyimpan (tombol tree menyimpan langsung).
+ */
+export function duplicateRequest(r: ReqDef, path: string[]): ReqDef | null {
+	const dst = path.length ? folderChain(path)?.requests : app.collection.requests;
+	if (!dst) return null;
+	const i = dst.findIndex((x) => x.id === r.id);
+	if (i < 0) return null;
+	const taken = new Set(dst.map((x) => x.name));
+	let name = `${r.name} copy`;
+	for (let n = 2; taken.has(name); n++) name = `${r.name} copy ${n}`;
+	const copy: ReqDef = { ...cloneRequest(r), id: uid(), name };
+	dst.splice(i + 1, 0, copy);
+	app.dirty = true;
+	openRequest(copy);
+	return copy;
+}
+
+/**
  * Removes a request from the in-memory collection and closes its tab. Persisting is the
  * caller's job (the tree button saves immediately), so an offline edit still works.
  */

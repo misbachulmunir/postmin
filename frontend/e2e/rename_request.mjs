@@ -109,7 +109,7 @@ assert(!serverNames.includes('Nama lama'), 'nama lama tidak lagi ada di server')
 // ---------- 5. tab yang terbuka ikut memakai nama baru
 await renamed.click();
 await page.waitForSelector('input[aria-label="URL"]', { timeout: 10000 });
-const tabTitle = await page.locator('button[aria-current="true"], .tab-on').first().textContent();
+const tabTitle = await page.locator('main button[aria-current="true"], main .tab-on').first().textContent();
 assert((tabTitle ?? '').includes('Nama baru'), `tab aktif memakai nama baru ("${tabTitle?.trim()}")`);
 
 // ---------- 6. input kosong tidak bisa merusak nama

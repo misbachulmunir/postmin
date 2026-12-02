@@ -82,7 +82,8 @@ assert(!pubJson.text.includes(SECRET_VALUE), 'endpoint publik tidak memuat secre
 assert(pubJson.text.includes('{{secret}}'), 'secret diganti placeholder di endpoint publik');
 
 // ---------- export dari UI
-await owner.getByRole('button', { name: 'Export / Import', exact: true }).click();
+await owner.getByRole('button', { name: 'Export', exact: true }).click();
+await owner.waitForSelector('[role="dialog"][aria-label="Export dan Import"]', { timeout: 10000 });
 await owner.getByRole('button', { name: 'Pratinjau', exact: true }).click();
 await owner.waitForSelector('text=Export postman siap', { timeout: 10000 });
 const preview = await owner.locator('pre').first().innerText();

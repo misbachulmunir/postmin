@@ -51,9 +51,8 @@ await page.fill('input[type="password"]', 'supersecret');
 await page.getByRole('button', { name: 'Daftar', exact: true }).click();
 await page.waitForSelector('aside', { timeout: 15000 });
 
-await page.getByRole('button', { name: 'Bagikan', exact: true }).click();
-await page.waitForSelector('[role="dialog"]', { timeout: 10000 });
-await page.getByRole('button', { name: 'Export / Import', exact: true }).click();
+await page.getByRole('button', { name: 'Export', exact: true }).click();
+await page.waitForSelector('[role="dialog"][aria-label="Export dan Import"]', { timeout: 10000 });
 
 // default sudah JSON (deteksi otomatis)
 const importSelect = page.locator('select[aria-label="Format import"]');

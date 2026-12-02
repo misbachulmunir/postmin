@@ -37,8 +37,12 @@
 		<button
 			class="btn ml-auto"
 			onclick={() => update(pane === 'pre' ? preTemplate : testTemplate)}
-			title="Isi contoh skrip">Contoh</button
-		>
+			title="Isi contoh skrip">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+				<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14" />
+			</svg>
+			Contoh
+		</button>
 	</div>
 
 	<textarea

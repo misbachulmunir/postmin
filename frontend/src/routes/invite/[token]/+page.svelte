@@ -52,13 +52,28 @@
 			<h1 class="mb-1 text-lg font-semibold tracking-tight">Undangan</h1>
 			{#if status === 'done'}
 				<p class="mb-4 text-[12px] text-success">{message}</p>
-				<a class="btn btn-primary" href="/">Buka workspace</a>
+				<a class="btn btn-primary" href="/">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+					</svg>
+					Buka workspace
+				</a>
 			{:else if status === 'error'}
 				<p class="mb-4 text-[12px] text-danger" role="alert">{message}</p>
-				<a class="btn" href="/">Kembali</a>
+				<a class="btn" href="/">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M19 12H5M12 19l-7-7 7-7" />
+					</svg>
+					Kembali
+				</a>
 			{:else}
 				<p class="mb-2 text-[12px] text-dim">Menerima undangan…</p>
-				<button class="btn" onclick={accept}>Coba lagi</button>
+				<button class="btn" onclick={accept}>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+					</svg>
+					Coba lagi
+				</button>
 			{/if}
 		</div>
 	</div>

@@ -80,8 +80,18 @@
 			</div>
 
 			<div class="mt-4 flex justify-end gap-2 border-t border-edge px-4 py-3">
-				<button type="button" class="btn" onclick={oncancel}>Batal</button>
-				<button type="submit" class="btn btn-primary" disabled={!valid}>{submitLabel}</button>
+			<button type="button" class="btn" onclick={oncancel}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
+				Batal
+			</button>
+			<button type="submit" class="btn btn-primary" disabled={!valid}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+					<path d="M20 6 9 17l-5-5" />
+				</svg>
+				{submitLabel}
+			</button>
 			</div>
 		</form>
 	</div>

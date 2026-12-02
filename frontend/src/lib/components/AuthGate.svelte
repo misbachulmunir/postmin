@@ -100,17 +100,35 @@
 			type="submit"
 			disabled={busy}
 		>
-			{busy ? '…' : mode === 'login' ? 'Masuk' : 'Daftar'}
+			{#if busy}
+				<span class="size-3.5 animate-spin rounded-full border-2 border-on-primary/30 border-t-on-primary"></span>
+			{:else if mode === 'login'}
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+				</svg>
+			{:else}
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+					<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" />
+				</svg>
+			{/if}
+			{mode === 'login' ? 'Masuk' : 'Daftar'}
 		</button>
 
 		<button
-			class="mt-3 w-full text-[11.5px] text-dim transition-colors hover:text-ink"
+			class="mt-3 flex w-full items-center justify-center gap-1.5 text-[11.5px] text-dim transition-colors hover:text-ink"
 			type="button"
 			onclick={() => {
 				mode = mode === 'login' ? 'register' : 'login';
 				error = null;
 			}}
 		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+				{#if mode === 'login'}
+					<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" />
+				{:else}
+					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+				{/if}
+			</svg>
 			{mode === 'login' ? 'Belum punya akun? Daftar' : 'Sudah punya akun? Masuk'}
 		</button>
 	</form>
