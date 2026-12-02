@@ -30,7 +30,13 @@ export default defineConfig({
 			// Dev: teruskan /api ke postmin-api supaya tidak kena CORS.
 			// Default mengikuti `cargo run -p postmin-api` (8080); 8085 dipakai saat
 			// API dijalankan lewat docker compose. Ubah sesuai tempat API hidup.
-			'/api': { target: loadEnv('development', '.', '').POSTMIN_API_TARGET ?? 'http://127.0.0.1:8080', changeOrigin: true }
+			// Header Origin di-rewrite ke target: guard CSRF backend membandingkan
+			// Origin dengan Host, dan Host diubah changeOrigin ke target.
+			'/api': {
+				target: loadEnv('development', '.', '').POSTMIN_API_TARGET ?? 'http://127.0.0.1:8080',
+				changeOrigin: true,
+				headers: { origin: loadEnv('development', '.', '').POSTMIN_API_TARGET ?? 'http://127.0.0.1:8080' }
+			}
 		}
 	}
 });
