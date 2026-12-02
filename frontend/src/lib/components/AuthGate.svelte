@@ -37,7 +37,7 @@
 			class="mb-3 size-12 rounded-lg object-cover shadow-md ring-1 ring-edge"
 			aria-hidden="true"
 		/>
-		<h1 class="mb-1 text-lg font-semibold tracking-tight">postmin</h1>
+		<h1 class="mb-1 text-lg font-semibold tracking-tight">Postmin</h1>
 		<p class="mb-4 text-[11.5px] text-dim">
 			{mode === 'login' ? 'Masuk untuk menyinkronkan koleksi.' : 'Buat akun baru.'}
 		</p>

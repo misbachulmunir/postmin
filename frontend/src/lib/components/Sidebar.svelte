@@ -29,6 +29,7 @@
 	let {
 		onopen,
 		onshare,
+		ontransfer,
 		onrun,
 		onhistory,
 		onclose,
@@ -36,6 +37,7 @@
 	}: {
 		onopen: (r: ReqDef) => void;
 		onshare: () => void;
+		ontransfer: () => void;
 		onrun: () => void;
 		onhistory: () => void;
 		/** Tutup drawer di layar kecil. */
@@ -244,14 +246,16 @@
 				class="size-7 flex-none rounded-lg object-cover shadow-md ring-1 ring-edge"
 				aria-hidden="true"
 			/>
-			<span class="text-[15px] font-semibold tracking-tight">postmin</span>
+			<span class="text-[15px] font-semibold tracking-tight">Postmin</span>
 			<span class="ml-auto flex items-center gap-1">
 				{#if app.user}
 					<button
 						class="icon-btn"
 						title="Keluar dari {app.user.email}"
 						aria-label="Keluar"
-						onclick={logout}>⏻</button
+						onclick={() => {
+							if (confirm('Keluar dari Postmin?')) logout();
+						}}>⏻</button
 					>
 				{/if}
 				{#if onclose}
@@ -288,6 +292,7 @@
 					disabled={!app.dirty && !!app.activeCollectionId}>Simpan</button
 				>
 				<button class="btn" onclick={onshare} title="Bagikan koleksi">Bagikan</button>
+				<button class="btn" onclick={ontransfer} title="Export / Import koleksi">Export</button>
 			</div>
 
 			<div class="flex items-center gap-1">

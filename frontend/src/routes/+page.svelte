@@ -22,6 +22,7 @@
 	import AuthGate from '#lib/components/AuthGate.svelte';
 
 	import ShareDialog from '#lib/components/ShareDialog.svelte';
+	import TransferDialog from '#lib/components/TransferDialog.svelte';
 	import ScriptEditor from '#lib/components/ScriptEditor.svelte';
 	import ScriptResults from '#lib/components/ScriptResults.svelte';
 	import RunnerDialog from '#lib/components/RunnerDialog.svelte';
@@ -30,6 +31,7 @@
 
 	let ready = $state(false);
 	let sharing = $state(false);
+	let transfer = $state(false);
 	let running = $state(false);
 	let history = $state(false);
 	let editorTab = $state<'params' | 'headers' | 'auth' | 'body' | 'scripts'>('params');
@@ -116,6 +118,9 @@
 	const queryPairs = $derived.by(() => {
 		if (!tab) return [];
 		const q = tab.url.split('?')[1] ?? '';
+		// `?` atau `?&` tanpa pasangan tetap menghasilkan satu baris kosong: itu cara
+		// addQuery menyiapkan baris baru sebelum key-nya diketik.
+		if (q === '' && tab.url.includes('?')) return [['', '']];
 		return q
 			.split('&')
 			.filter(Boolean)
@@ -139,7 +144,12 @@
 		rebuildUrl(next);
 	}
 	function addQuery() {
-		rebuildUrl([...queryPairs, ['', '']]);
+		if (!tab) return;
+		// Pasangan kosong tetap ditulis ke URL (`?k=` untuk yang berisi kunci; baris
+		// benar-benar kosong hanya hidup di UI sampai key-nya diisi).
+		const base = tab.url.split('?')[0];
+		tab.url = `${base}?${[...queryPairs.map(([k, v]) => (v === '' ? k : `${k}=${v}`)), ''].join('&')}`;
+		persist(tab);
 	}
 	function removeQuery(i: number) {
 		rebuildUrl(queryPairs.filter((_, idx) => idx !== i));
@@ -319,6 +329,7 @@
 					drawer = false;
 				}}
 				onshare={() => (sharing = true)}
+				ontransfer={() => (transfer = true)}
 				onrun={() => (running = true)}
 				onhistory={() => (history = true)}
 				onclose={() => (drawer = false)}
@@ -353,6 +364,9 @@
 		></button>
 		{#if sharing}
 			<ShareDialog onclose={() => (sharing = false)} />
+		{/if}
+		{#if transfer}
+			<TransferDialog onclose={() => (transfer = false)} />
 		{/if}
 		{#if running}
 			<RunnerDialog onclose={() => (running = false)} />
