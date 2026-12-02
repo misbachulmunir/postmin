@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig({
 	// SvelteKit 3: konfigurasi lewat plugin, bukan svelte.config.js.
@@ -28,8 +28,9 @@ export default defineConfig({
 	server: {
 		proxy: {
 			// Dev: teruskan /api ke postmin-api supaya tidak kena CORS.
-			// 8085 = port docker compose di mesin ini (8080 sudah dipakai container lain).
-			'/api': { target: 'http://127.0.0.1:8085', changeOrigin: true }
+			// Default mengikuti `cargo run -p postmin-api` (8080); 8085 dipakai saat
+			// API dijalankan lewat docker compose. Ubah sesuai tempat API hidup.
+			'/api': { target: loadEnv('development', '.', '').POSTMIN_API_TARGET ?? 'http://127.0.0.1:8080', changeOrigin: true }
 		}
 	}
 });

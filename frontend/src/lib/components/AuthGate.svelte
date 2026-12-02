@@ -5,6 +5,7 @@
 	let mode = $state<'login' | 'register'>('login');
 	let email = $state('');
 	let password = $state('');
+	let showPass = $state(false);
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 
@@ -53,14 +54,35 @@
 		</label>
 		<label class="mb-3 block text-[11px] text-dim">
 			Password
-			<input
-				class="field mt-1.5 block w-full"
-				type="password"
-				bind:value={password}
-				required
-				minlength="8"
-				autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
-			/>
+			<span class="relative mt-1.5 block">
+				<input
+					class="field block w-full pr-9"
+					type={showPass ? 'text' : 'password'}
+					bind:value={password}
+					required
+					minlength="8"
+					autocomplete={mode === 'login' ? 'current-password' : 'new-password'}
+				/>
+				<button
+					type="button"
+					class="absolute inset-y-0 right-1.5 my-auto grid size-6 place-items-center rounded text-dim hover:text-ink focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+					aria-label={showPass ? 'Sembunyikan password' : 'Tampilkan password'}
+					aria-pressed={showPass}
+					onclick={() => (showPass = !showPass)}
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+						{#if showPass}
+							<path d="M3 3l18 18" />
+							<path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.4 10 7-.3.8-1 2-2.1 3.2" />
+							<path d="M6.6 6.6C4 8.2 2.4 10.6 2 12c1 2.6 5 7 10 7 1.8 0 3.5-.5 4.9-1.4" />
+							<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+						{:else}
+							<path d="M2 12c1-2.6 5-7 10-7s9 4.4 10 7c-1 2.6-5 7-10 7S3 14.6 2 12Z" />
+							<circle cx="12" cy="12" r="3" />
+						{/if}
+					</svg>
+				</button>
+			</span>
 			{#if mode === 'register'}
 				<span class="text-[10px]">minimal 8 karakter</span>
 			{/if}
