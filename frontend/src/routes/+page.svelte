@@ -131,28 +131,53 @@
 		return [...tab.url.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].trim());
 	});
 
-	function setQuery(i: number, k: string, v: string) {
-		if (!tab) return;
-		const next = queryPairs.map((p, idx) =>
-			idx === i ? [k, v] : [p[0], p[1]]
-		);
-		rebuildUrl(next);
-	}
-	function addQuery() {
-		rebuildUrl([...queryPairs, ['', '']]);
-	}
-	function removeQuery(i: number) {
-		rebuildUrl(queryPairs.filter((_, idx) => idx !== i));
-	}
-	function rebuildUrl(pairs: string[][]) {
+	/**
+	 * Sumber kebenaran baris Params adalah `queryPairs` (hasil parse URL). Sebelumnya
+	 * "+ Param" menulis ke URL lalu langsung difilter karena key-nya masih kosong, jadi
+	 * baris baru menghilang lagi. Sekarang draft disimpan di sini, dan URL baru
+	 * di-render dari draft yang sudah ada key-nya.
+	 */
+	let queryDraft = $state<[string, string][] | null>(null);
+
+	/** Baris yang ditampilkan: draft saat sedang mengetik, kalau tidak dari URL. */
+	const paramRows = $derived.by(() => {
+		if (queryDraft) return queryDraft;
+		const rows: [string, string][] = queryPairs.map(([k, v]) => [k, v]);
+		// Baris kosong dari URL (tanpa `=`) tampil sebagai baris yang bisa diisi.
+		return rows.length ? rows : [];
+	});
+
+	/** URL dari baris; baris tanpa key diabaikan, nilai kosong tetap ditulis sebagai `key=`. */
+	function renderUrl(rows: [string, string][]) {
 		if (!tab) return;
 		const base = tab.url.split('?')[0];
-		const q = pairs
+		const q = rows
 			.filter(([k]) => k.trim() !== '')
 			.map(([k, v]) => (v === '' ? k : `${k}=${v}`))
 			.join('&');
 		tab.url = q ? `${base}?${q}` : base;
 		persist(tab);
+	}
+
+	function setQuery(i: number, k: string, v: string) {
+		if (!tab) return;
+		const rows: [string, string][] = paramRows.map((p, idx): [string, string] =>
+			idx === i ? [k, v] : [p[0], p[1]]
+		);
+		queryDraft = rows;
+		renderUrl(rows);
+	}
+	function addQuery() {
+		if (!tab) return;
+		// Selalu tampilkan baris baru, walau masih kosong; renderUrl yang membuang baris
+		// tanpa key, dan itu hanya terjadi setelah user mengosongkannya lagi.
+		queryDraft = [...paramRows, ['', '']];
+	}
+	function removeQuery(i: number) {
+		if (!tab) return;
+		const rows = paramRows.filter((_, idx) => idx !== i);
+		queryDraft = rows;
+		renderUrl(rows);
 	}
 
 	async function send() {
@@ -515,7 +540,7 @@
 										<span class="caption flex-1 uppercase">Value</span>
 									</div>
 								{/if}
-								{#each queryPairs as [k, v], i (i)}
+								{#each paramRows as [k, v], i (`${i}-${k}`)}
 									<div class="mb-1 flex items-center gap-1.5">
 										<span
 											class="w-5 flex-none text-center font-mono text-[10px] text-faint"
