@@ -280,6 +280,10 @@
 
 	const theme = $derived(getTheme());
 
+	// Di bawah 240px, tombol aksi jadi ikon saja: tiga label + ikon tidak muat tanpa
+	// memotong teks, dan title tetap menjelaskan fungsi tombolnya.
+	const compact = $derived(width < 240);
+
 	const requestCount = $derived(
 		app.collection.requests.length + app.collection.folders.reduce((n, f) => n + countIn(f), 0)
 	);
@@ -342,83 +346,85 @@
 		</div>
 
 		{#if app.user}
-				<div class="flex items-center gap-1.5">
-					<div class="relative min-w-0 flex-1">
-						<select
-							class="field w-full appearance-none py-1.5 pl-2.5 pr-7 text-[11.5px]"
-						value={app.wsId ?? ''}
-						onchange={(e) => switchWorkspace(Number(e.currentTarget.value))}
-						aria-label="Workspace"
-					>
-						{#each app.workspaces as w (w.id)}
-							<!-- `personal` milik pembuatnya, bukan penonton: bagi anggota lain yang
-							     informatif adalah role-nya, bukan label "pribadi". -->
-							<option value={w.id}>
-								{w.name}{w.role === 'owner' ? (w.personal ? ' (pribadi)' : '') : ` · ${w.role}`}
-							</option>
-						{/each}
-					</select>
-					<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-faint"
-						>▾</span
-					>
-				</div>
-				<button
-					class="btn btn-primary {app.dirty || !app.activeCollectionId ? 'ring-1 ring-accent/50' : ''}"
-					onclick={saveCollection}
-					title="Simpan koleksi ke server (⌘S)"
-					disabled={!app.dirty && !!app.activeCollectionId}
+				<!-- Selector workspace penuh satu baris, tombol aksi di baris sendiri. Kalau
+				     ketiganya dibiarkan diam di lebarnya, total 290px dan menimpa editor. -->
+				<select
+					class="field w-full py-1.5 pl-2.5 pr-2 text-[11.5px]"
+					value={app.wsId ?? ''}
+					onchange={(e) => switchWorkspace(Number(e.currentTarget.value))}
+					aria-label="Workspace"
 				>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
-						<path d="M17 21v-8H7v8M7 3v5h8" />
-					</svg>
-					Simpan
-				</button>
-				<button class="btn" onclick={onshare} title="Bagikan koleksi">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<circle cx="18" cy="5" r="3" />
-						<circle cx="6" cy="12" r="3" />
-						<circle cx="18" cy="19" r="3" />
-						<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-					</svg>
-					Bagikan
-				</button>
-				<button class="btn" onclick={ontransfer} title="Export / Import koleksi">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-						<path d="m7 10 5 5 5-5M12 15V3" />
-					</svg>
-					Export
-				</button>
-			</div>
+					{#each app.workspaces as w (w.id)}
+						<!-- `personal` milik pembuatnya, bukan penonton: bagi anggota lain yang
+						     informatif adalah role-nya, bukan label "pribadi". -->
+						<option value={w.id}>
+							{w.name}{w.role === 'owner' ? (w.personal ? ' (pribadi)' : '') : ` · ${w.role}`}
+						</option>
+					{/each}
+				</select>
 
-			<div class="flex items-center gap-1">
-				<button class="btn flex-1 px-2" onclick={onrun} title="Jalankan semua request koleksi ini">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="m6 4 14 8-14 8V4Z" />
-					</svg>
-					Jalankan
-				</button>
-				<button class="btn flex-1 px-2" onclick={onhistory} title="Riwayat versi koleksi">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-						<path d="M3 3v5h5M12 7v5l3 3" />
-					</svg>
-					Versi
-				</button>
-				<button
-					class="btn btn-danger px-2"
-					onclick={removeCollection}
-					title="Hapus koleksi ini beserta riwayat versinya"
-					disabled={!app.activeCollectionId}
-				>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
-					</svg>
-					Hapus
-				</button>
-			</div>
-		{/if}
+				<div class="grid grid-cols-3 gap-1">
+					<button
+						class="btn btn-primary min-w-0 px-1.5 {app.dirty || !app.activeCollectionId
+							? 'ring-1 ring-accent/50'
+							: ''}"
+						onclick={saveCollection}
+						title="Simpan koleksi ke server (⌘S)"
+						aria-label="Simpan"
+						disabled={!app.dirty && !!app.activeCollectionId}
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+							<path d="M17 21v-8H7v8M7 3v5h8" />
+						</svg>
+						{#if !compact}<span class="truncate">Simpan</span>{/if}
+					</button>
+					<button class="btn min-w-0 px-1.5" onclick={onshare} title="Bagikan koleksi" aria-label="Bagikan">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<circle cx="18" cy="5" r="3" />
+							<circle cx="6" cy="12" r="3" />
+							<circle cx="18" cy="19" r="3" />
+							<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+						</svg>
+						{#if !compact}<span class="truncate">Bagikan</span>{/if}
+					</button>
+					<button class="btn min-w-0 px-1.5" onclick={ontransfer} title="Export / Import koleksi" aria-label="Export">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+							<path d="m7 10 5 5 5-5M12 15V3" />
+						</svg>
+						{#if !compact}<span class="truncate">Export</span>{/if}
+					</button>
+				</div>
+
+				<div class="grid grid-cols-3 gap-1">
+					<button class="btn min-w-0 px-1.5" onclick={onrun} title="Jalankan semua request koleksi ini" aria-label="Jalankan">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="m6 4 14 8-14 8V4Z" />
+						</svg>
+						{#if !compact}<span class="truncate">Jalankan</span>{/if}
+					</button>
+					<button class="btn min-w-0 px-1.5" onclick={onhistory} title="Riwayat versi koleksi" aria-label="Versi">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+							<path d="M3 3v5h5M12 7v5l3 3" />
+						</svg>
+						{#if !compact}<span class="truncate">Versi</span>{/if}
+					</button>
+					<button
+						class="btn btn-danger min-w-0 px-1.5"
+						onclick={removeCollection}
+						title="Hapus koleksi ini beserta riwayat versinya"
+						aria-label="Hapus"
+						disabled={!app.activeCollectionId}
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+						</svg>
+						{#if !compact}<span class="truncate">Hapus</span>{/if}
+					</button>
+				</div>
+			{/if}
 
 		{#if app.error}
 			<p
