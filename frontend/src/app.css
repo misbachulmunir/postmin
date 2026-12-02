@@ -20,45 +20,90 @@
 }
 
 /*
-  Design tokens: Modern Dark Developer Tools.
-  Semantic names only in components — raw hex lives here, nowhere else.
+  Design tokens: "Graphite" — a layered developer-tool theme in two flavors.
+  Dark is the default (data-theme="dark" on <html>); `html[data-theme='light']` flips
+  every surface token. Surfaces climb in steps (bg → sidebar → panel → panel-2) so
+  hierarchy reads from lightness, not borders. Semantic names only in components —
+  raw hex lives here.
 */
 
 @theme {
-	--color-bg: #0b1020;
-	--color-sidebar: #111827;
-	--color-panel: #151d2e;
-	--color-panel-2: #1b263a;
-	--color-edge: #263449;
-	--color-edge-strong: #364760;
+	--color-bg: #080b12;
+	--color-sidebar: #0c1119;
+	--color-panel: #111725;
+	--color-panel-2: #171f2e;
+	--color-panel-3: #212c3e;
+	--color-edge: #223049;
+	--color-edge-strong: #34466a;
 
-	--color-ink: #e5eaf3;
-	--color-dim: #94a3b8;
-	--color-faint: #64748b;
+	--color-ink: #e9eef8;
+	--color-dim: #98a6bd;
+	--color-faint: #5f718c;
 
-	/* Brand + primary action: one blue. Success/warn/error are status only. */
-	--color-accent: #1677ff;
-	--color-accent-soft: #1677ff1f;
-	--color-primary: #1677ff;
-	--color-primary-soft: #1677ff1f;
-	--color-on-primary: #ffffff;
+	/* Brand orange, sampled from the logo (#fe5e20 → #ffa125 ramp). White on this
+	   orange is only 2.8:1, so primary buttons carry near-black ink instead. */
+	--color-accent: #f97316;
+	--color-accent-soft: #f973161f;
+	--color-primary: #f97316;
+	--color-primary-soft: #f973161f;
+	--color-primary-hover: #fb923c;
+	--color-on-primary: #1a1206;
 
-	--color-success: #16c784;
-	--color-success-soft: #16c7841f;
-	--color-danger: #ef4444;
-	--color-danger-soft: #ef44441f;
-	--color-warn: #f59e0b;
-	--color-warn-soft: #f59e0b1f;
-	--color-info: #38bdf8;
-	--color-violet: #a78bfa;
+	--color-success: #3ddc97;
+	--color-success-soft: #3ddc971a;
+	--color-danger: #f2555a;
+	--color-danger-soft: #f2555a1a;
+	--color-warn: #f5a623;
+	--color-warn-soft: #f5a6231a;
+	--color-info: #53c1f5;
+	--color-violet: #b294f7;
 
-	--radius-sm: 6px;
-	--radius: 10px;
-	--radius-lg: 12px;
+	/* Neutral paint used by shadows and hover washes; flips with the theme. */
+	--color-wash: #ffffff;
+	--color-shadow: #000000;
+
+	--radius-sm: 7px;
+	--radius: 11px;
+	--radius-lg: 16px;
 
 	--font-sans: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono:
 		'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+}
+
+/* Light flavor: same semantics, brighter surfaces, darker ink, deeper orange for
+   contrast on white (WCAG-safe on primary buttons). */
+html[data-theme='light'] {
+	--color-bg: #f4f6fa;
+	--color-sidebar: #eceff5;
+	--color-panel: #ffffff;
+	--color-panel-2: #f2f4f9;
+	--color-panel-3: #e6eaf2;
+	--color-edge: #d4dae6;
+	--color-edge-strong: #b3bdd0;
+
+	--color-ink: #1b2434;
+	--color-dim: #5a6880;
+	--color-faint: #8b97ab;
+
+	--color-accent: #c2410c;
+	--color-accent-soft: #f9731626;
+	--color-primary: #c2410c;
+	--color-primary-soft: #f9731626;
+	--color-primary-hover: #9a3412;
+	--color-on-primary: #ffffff;
+
+	--color-success: #149a63;
+	--color-success-soft: #149a631a;
+	--color-danger: #d43d42;
+	--color-danger-soft: #d43d421a;
+	--color-warn: #b97a10;
+	--color-warn-soft: #b97a101a;
+	--color-info: #0f86bd;
+	--color-violet: #7a5bd6;
+
+	--color-wash: #1b2434;
+	--color-shadow: #1b2434;
 }
 
 html,
@@ -76,6 +121,10 @@ body {
 	overflow: hidden;
 	-webkit-font-smoothing: antialiased;
 	text-rendering: optimizeLegibility;
+	color-scheme: dark;
+}
+html[data-theme='light'] body {
+	color-scheme: light;
 }
 
 * {
@@ -94,8 +143,11 @@ body {
 	background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-	background: #46587a;
+	background: color-mix(in srgb, var(--color-edge-strong) 65%, var(--color-ink));
 	background-clip: content-box;
+}
+*::-webkit-scrollbar-corner {
+	background: transparent;
 }
 
 /* Focus is visible everywhere (accessibility priority #1). Never remove without a substitute. */
@@ -127,7 +179,7 @@ select {
 		border: 1px solid var(--color-edge);
 		background: var(--color-panel-2);
 		color: var(--color-ink);
-		padding: 5px 11px;
+		padding: 5px 12px;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-family: var(--font-sans);
@@ -135,20 +187,26 @@ select {
 		font-weight: 500;
 		line-height: 1.5;
 		white-space: nowrap;
-		transition:
-			background-color 140ms ease,
-			border-color 140ms ease,
-			color 140ms ease,
-			box-shadow 140ms ease;
-		min-height: 28px;
-	}
-	.btn:hover:not(:disabled) {
-		background: #223050;
-		border-color: var(--color-edge-strong);
-	}
-	.btn:active:not(:disabled) {
-		transform: translateY(0.5px);
-	}
+		box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 25%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--color-wash) 4%, transparent);
+	transition:
+		background-color 140ms ease,
+		border-color 140ms ease,
+		color 140ms ease,
+		box-shadow 140ms ease,
+		transform 140ms ease;
+	min-height: 28px;
+}
+.btn:hover:not(:disabled) {
+	background: var(--color-panel-3);
+	border-color: var(--color-edge-strong);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--color-shadow) 33%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--color-wash) 7%, transparent);
+}
+.btn:active:not(:disabled) {
+	transform: translateY(0.5px);
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 19%, transparent);
+}
 	.btn:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
@@ -159,17 +217,22 @@ select {
 		border-color: var(--color-primary);
 		color: var(--color-on-primary);
 		font-weight: 600;
-		box-shadow: 0 1px 2px #1677ff33;
+		box-shadow:
+			0 1px 3px color-mix(in srgb, var(--color-primary) 25%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--color-wash) 20%, transparent);
 	}
 	.btn-primary:hover:not(:disabled) {
-		background: #3b8bff;
-		border-color: #3b8bff;
+		background: var(--color-primary-hover);
+		border-color: var(--color-primary-hover);
+		box-shadow:
+			0 2px 8px color-mix(in srgb, var(--color-primary) 33%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--color-wash) 25%, transparent);
 	}
 	.btn-primary:disabled {
 		background: color-mix(in srgb, var(--color-primary) 55%, var(--color-panel-2));
 		border-color: transparent;
 		opacity: 1;
-		color: #ffffffcc;
+		color: color-mix(in srgb, var(--color-on-primary) 80%, transparent);
 	}
 
 	.btn-danger {
@@ -186,10 +249,14 @@ select {
 		border-color: var(--color-danger);
 		color: #fff;
 		font-weight: 600;
+		box-shadow: 0 1px 3px color-mix(in srgb, var(--color-danger) 25%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--color-wash) 18%, transparent);
 	}
 	.btn-danger-solid:hover:not(:disabled) {
-		background: #f56565;
-		border-color: #f56565;
+		background: color-mix(in srgb, var(--color-danger) 85%, var(--color-wash));
+		border-color: color-mix(in srgb, var(--color-danger) 85%, var(--color-wash));
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--color-danger) 33%, transparent),
+			inset 0 1px 0 color-mix(in srgb, var(--color-wash) 23%, transparent);
 	}
 
 	.btn-ghost {
@@ -215,7 +282,7 @@ select {
 		border: 0;
 		background: none;
 		color: var(--color-dim);
-		padding: 5px 10px;
+		padding: 5px 11px;
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 		font-family: var(--font-sans);
@@ -224,7 +291,8 @@ select {
 		white-space: nowrap;
 		transition:
 			background-color 140ms ease,
-			color 140ms ease;
+			color 140ms ease,
+			box-shadow 140ms ease;
 	}
 	.tab:hover {
 		color: var(--color-ink);
@@ -232,12 +300,12 @@ select {
 	}
 	.tab-on {
 		background: var(--color-accent-soft);
-		color: #9ec5ff;
-		box-shadow: inset 0 0 0 1px #1677ff40;
+		color: var(--color-accent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent);
 	}
 	.tab-on:hover {
 		background: var(--color-accent-soft);
-		color: #c9ddff;
+		color: var(--color-accent);
 	}
 
 	.field {
@@ -245,19 +313,25 @@ select {
 		background: var(--color-bg);
 		color: var(--color-ink);
 		border-radius: var(--radius-sm);
-		padding: 5px 9px;
+		padding: 5px 10px;
 		font-size: 12px;
+		box-shadow: inset 0 1px 2px color-mix(in srgb, var(--color-shadow) 19%, transparent);
 		transition:
 			border-color 140ms ease,
-			box-shadow 140ms ease;
+			box-shadow 140ms ease,
+			background-color 140ms ease;
 	}
 	.field:hover {
 		border-color: var(--color-edge-strong);
 	}
 	.field:focus-visible {
 		border-color: var(--color-accent);
-		box-shadow: 0 0 0 3px #1677ff22;
+		background: var(--color-panel);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 19%, transparent);
 		outline: none;
+	}
+	.field::placeholder {
+		color: var(--color-faint);
 	}
 
 	/* Method badge: same shape everywhere (tree, tabs, history). */
@@ -266,8 +340,8 @@ select {
 		font-size: 9.5px;
 		font-weight: 700;
 		letter-spacing: 0.04em;
-		padding: 1px 5px;
-		border-radius: 4px;
+		padding: 1px 6px;
+		border-radius: 5px;
 		border: 1px solid transparent;
 		flex: none;
 	}
@@ -275,9 +349,10 @@ select {
 		font-family: var(--font-mono);
 		font-size: 11px;
 		font-weight: 700;
-		padding: 2px 8px;
+		padding: 2px 9px;
 		border-radius: 999px;
 		border: 1px solid transparent;
+		box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 19%, transparent);
 	}
 
 	/* Section label: uppercase micro-caption used above lists and fields. */
@@ -297,7 +372,7 @@ select {
 		width: 22px;
 		height: 22px;
 		border: 0;
-		border-radius: 5px;
+		border-radius: 6px;
 		background: transparent;
 		color: var(--color-dim);
 		cursor: pointer;
@@ -305,11 +380,13 @@ select {
 		line-height: 1;
 		transition:
 			background-color 140ms ease,
-			color 140ms ease;
+			color 140ms ease,
+			box-shadow 140ms ease;
 	}
 	.icon-btn:hover {
-		background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+		background: color-mix(in srgb, var(--color-wash) 10%, transparent);
 		color: var(--color-ink);
+		box-shadow: 0 1px 2px color-mix(in srgb, var(--color-shadow) 19%, transparent);
 	}
 	.icon-btn:disabled {
 		opacity: 0.35;
@@ -319,7 +396,7 @@ select {
 	.empty {
 		display: grid;
 		place-items: center;
-		padding: 20px 16px;
+		padding: 24px 16px;
 		text-align: center;
 		color: var(--color-faint);
 		font-size: 11.5px;

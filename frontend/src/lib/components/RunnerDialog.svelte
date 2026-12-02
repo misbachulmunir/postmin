@@ -62,28 +62,37 @@
 </script>
 
 <div
-	class="fixed inset-0 z-20 grid place-items-center bg-black/60 p-4"
+	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Collection Runner"
 >
-	<div class="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-lg border border-edge bg-panel">
-		<div class="flex items-center gap-2 border-b border-edge px-4 py-2">
-			<span class="font-semibold">Collection Runner</span>
-			<span class="text-[11px] text-dim">{app.collection.name}</span>
-			<button class="ml-auto text-dim hover:text-ink" onclick={onclose} aria-label="Tutup">×</button>
+	<div class="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-xl border border-edge bg-panel shadow-[0_24px_60px_-12px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]">
+		<div class="flex items-center gap-2.5 border-b border-edge px-4 py-3">
+			<span
+				class="grid size-7 flex-none place-items-center rounded-lg bg-accent-soft text-accent"
+				aria-hidden="true">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+					<path d="M5 4l14 8-14 8V4Z" />
+				</svg>
+			</span>
+			<div class="min-w-0">
+				<p class="text-sm font-semibold leading-tight">Collection Runner</p>
+				<p class="truncate text-[11px] text-dim">{app.collection.name}</p>
+			</div>
+			<button class="icon-btn ml-auto size-7 text-[15px]" onclick={onclose} aria-label="Tutup" title="Tutup">×</button>
 		</div>
 
 		{#if error}
-			<p class="mx-4 mt-3 rounded bg-rose-500/10 px-2 py-1 text-[11px] text-rose-300">{error}</p>
+			<p class="mx-4 mt-3 rounded-lg border border-danger/30 bg-danger-soft px-2.5 py-1.5 text-[11px] text-danger" role="status">{error}</p>
 		{/if}
 
 		<div class="min-h-0 flex-1 overflow-auto p-4">
-			<div class="mb-3 flex flex-wrap items-end gap-2">
+			<div class="mb-3 flex flex-wrap items-end gap-2 rounded-lg border border-edge bg-panel-2/40 p-3">
 				<label class="text-[11px] text-dim">
 					Data (opsional)
 					<select
-						class="mt-1 block rounded border border-edge bg-bg px-2 py-1 text-xs"
+						class="field mt-1.5 block"
 						bind:value={format}
 					>
 						<option value="csv">CSV</option>
@@ -98,10 +107,10 @@
 						placeholder={app.environments[0]?.name ?? 'Local'}
 					/>
 				</label>
-				<label class="flex items-center gap-1 text-[11px] text-dim">
-					<input type="checkbox" bind:checked={scripts} /> jalankan skrip
+				<label class="flex items-center gap-1.5 text-[11px] text-dim">
+					<input type="checkbox" class="size-3.5 accent-(--color-accent)" bind:checked={scripts} /> jalankan skrip
 				</label>
-				<button class="btn" onclick={start} disabled={busy}>
+				<button class="btn btn-primary" onclick={start} disabled={busy}>
 					{busy ? 'Menjalankan…' : 'Jalankan'}
 				</button>
 				{#if started}
@@ -112,7 +121,7 @@
 			</div>
 
 			<textarea
-				class="h-24 w-full resize-none rounded border border-edge bg-bg p-2 font-mono text-[11px]"
+				class="field h-24 w-full resize-none font-mono text-[11px]"
 				bind:value={data}
 				placeholder={format === 'csv' ? 'id,city\n1,Jakarta\n2,Bandung' : '[{"id":1},{"id":2}]'}
 				spellcheck="false"
@@ -123,13 +132,13 @@
 				<div class="mt-4 border-t border-edge pt-3">
 					<div class="mb-2 flex flex-wrap items-center gap-2 text-xs">
 						<span
-							class="rounded px-2 py-0.5 {done.ok
-								? 'bg-emerald-500/15 text-emerald-300'
-								: 'bg-rose-500/15 text-rose-300'}"
+							class="rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold {done.ok
+								? 'border-success/30 bg-success-soft text-success'
+								: 'border-danger/30 bg-danger-soft text-danger'}"
 						>
 							{done.report.passed}/{done.report.total} lulus
 						</span>
-						<span class="text-dim">{done.report.duration_ms} ms</span>
+						<span class="tabular-nums text-dim">{done.report.duration_ms} ms</span>
 						<a class="btn ml-auto" href={runnerApi.junitUrl(started!.run_id)} download="junit.xml">
 							Unduh JUnit
 						</a>
@@ -139,34 +148,34 @@
 					</div>
 
 					{#if done.failures.length}
-						<ul class="mb-2 space-y-0.5">
+						<ul class="mb-2 space-y-0.5 rounded-lg border border-danger/25 bg-danger-soft/60 p-2">
 							{#each done.failures as f (f)}
-								<li class="font-mono text-[11px] text-rose-300">{f}</li>
+								<li class="font-mono text-[11px] text-danger">{f}</li>
 							{/each}
 						</ul>
 					{/if}
 
 					{#each done.report.rows as row (row.row)}
-						<details class="mb-1 rounded border border-edge" open={!row.requests.every((r) => r.tests.every((t) => t.passed) && !r.error)}>
-							<summary class="cursor-pointer px-2 py-1 text-[11px]">
+						<details class="mb-1 rounded-lg border border-edge bg-panel-2/40" open={!row.requests.every((r) => r.tests.every((t) => t.passed) && !r.error)}>
+							<summary class="cursor-pointer rounded-lg px-2.5 py-1.5 text-[11px] transition-colors hover:bg-wash/5">
 								Baris {row.row}
 								{#if Object.keys(row.data).length}
 									<span class="text-dim">· {Object.entries(row.data).map(([k, v]) => `${k}=${v}`).join(' ')}</span>
 								{/if}
 							</summary>
-							<div class="px-2 pb-2">
+							<div class="px-2.5 pb-2.5">
 								{#each row.requests as r (r.path.join('/') + r.name)}
-									<div class="mb-1 border-l-2 pl-2 {r.error || r.tests.some((t) => !t.passed) ? 'border-rose-500/60' : 'border-emerald-500/40'}">
+									<div class="mb-1 border-l-2 pl-2 {r.error || r.tests.some((t) => !t.passed) ? 'border-danger/60' : 'border-success/40'}">
 										<p class="text-[11px]">
 											<span class="font-mono font-bold">{r.method}</span>
 											{r.path.length ? r.path.join('/') + '/' : ''}{r.name}
-											<span class="text-dim">{r.status ?? 'ERR'} · {r.ms} ms · {r.size} B</span>
+											<span class="tabular-nums text-dim">{r.status ?? 'ERR'} · {r.ms} ms · {r.size} B</span>
 										</p>
 										{#if r.error}
-											<p class="font-mono text-[10px] text-rose-300">{r.error}</p>
+											<p class="font-mono text-[10px] text-danger">{r.error}</p>
 										{/if}
 										{#each r.tests as t (t.name)}
-											<p class="font-mono text-[10px] {t.passed ? 'text-emerald-300' : 'text-rose-300'}">
+											<p class="font-mono text-[10px] {t.passed ? 'text-success' : 'text-danger'}">
 												{t.passed ? '✓' : '✗'} {t.name}{t.error ? ` — ${t.error}` : ''}
 											</p>
 										{/each}

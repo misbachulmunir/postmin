@@ -35,7 +35,7 @@
 </script>
 
 <div class="flex h-full min-h-0 flex-col">
-	<div class="flex items-center gap-2 border-b border-edge px-3 py-2">
+	<div class="flex items-center gap-2 border-b border-edge bg-panel/30 px-3 py-2">
 		<select
 			class="field px-2 py-1 text-[11px]"
 			bind:value={app.envIndex}
@@ -54,8 +54,12 @@
 				<code>&#123;&#123;base_url}}</code> di URL.
 			</p>
 		{:else}
+			<div class="mb-1 flex gap-1.5 pl-0.5">
+				<span class="caption w-40 flex-none uppercase">Nama</span>
+				<span class="caption flex-1 uppercase">Value</span>
+			</div>
 			{#each pairs as [key, v] (key)}
-				<div class="mb-1 flex items-center gap-1">
+				<div class="mb-1 flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-wash/[0.03]">
 					<input
 						class="field w-40"
 						value={key}
@@ -71,14 +75,14 @@
 						spellcheck="false"
 					/>
 					<button
-						class="btn {v.secret ? 'border-accent text-accent' : ''}"
+						class="btn px-2 py-0.5 text-[10.5px] {v.secret ? 'border-accent/50 bg-accent-soft text-accent' : ''}"
 						onclick={() => toggleSecret(key)}
 						title="Tandai sebagai secret (di-mask, tidak ikut export)"
 						aria-pressed={v.secret}
 					>
 						{v.secret ? 'secret' : 'biasa'}
 					</button>
-					<button class="btn" aria-label="Hapus variabel {key}" onclick={() => removeVar(key)}>×</button>
+					<button class="icon-btn size-6 flex-none text-[13px]" aria-label="Hapus variabel {key}" onclick={() => removeVar(key)}>×</button>
 				</div>
 			{/each}
 		{/if}

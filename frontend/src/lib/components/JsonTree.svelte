@@ -87,7 +87,7 @@
 				{@const open = isOpen(path, depth)}
 				<div
 					style="padding-left: {depth * 14}px"
-					class="rounded transition-colors hover:bg-white/[0.04]"
+					class="rounded transition-colors hover:bg-wash/[0.04]"
 				>
 					<button
 						class="flex w-full items-baseline gap-1 text-left"
@@ -121,7 +121,7 @@
 			{:else if matches(key, value)}
 				<div
 					style="padding-left: {depth * 14}px"
-					class="rounded transition-colors hover:bg-white/[0.04]"
+					class="rounded transition-colors hover:bg-wash/[0.04]"
 				>
 					<span class="inline-flex items-baseline gap-1">
 						<span class="w-2.5 flex-none" aria-hidden="true"></span>

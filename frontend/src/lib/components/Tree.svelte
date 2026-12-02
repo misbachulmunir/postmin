@@ -134,8 +134,8 @@
 		PUT: 'text-accent bg-accent-soft border-accent/25',
 		PATCH: 'text-violet bg-violet/10 border-violet/25',
 		DELETE: 'text-danger bg-danger-soft border-danger/25',
-		HEAD: 'text-dim bg-white/5 border-edge',
-		OPTIONS: 'text-dim bg-white/5 border-edge'
+		HEAD: 'text-dim bg-wash/5 border-edge',
+		OPTIONS: 'text-dim bg-wash/5 border-edge'
 	};
 
 	/** Requests in this folder plus everything nested under it, for the header count. */
@@ -278,7 +278,7 @@
 	<div class="group flex items-center">
 		{#if renamingReq === r}
 			<input
-				class="mx-1 min-w-0 flex-1 rounded border border-edge bg-bg px-1 py-0.5 text-[11px]"
+				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
 				bind:value={reqRenameDraft}
 				bind:this={reqRenameEl}
 				maxlength="100"
@@ -328,7 +328,7 @@
 		{/if}
 		{#if ondelete}
 			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-rose-300 focus:opacity-100"
+				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
 				title="Hapus {r.name}"
 				aria-label="Hapus request {r.name}"
 				onclick={() => ondelete(r, path)}
@@ -342,7 +342,7 @@
 	<div class="group flex items-center">
 		{#if renaming === f}
 			<input
-				class="mx-1 min-w-0 flex-1 rounded border border-edge bg-bg px-1 py-0.5 text-[11px]"
+				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
 				bind:value={renameDraft}
 				bind:this={renameEl}
 				aria-label="Nama folder"
@@ -385,7 +385,7 @@
 			{/if}
 			{#if ondeletefolder}
 				<button
-					class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-rose-300 focus:opacity-100"
+					class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
 					title="Hapus folder {f.name} beserta isinya"
 					aria-label="Hapus folder {f.name}"
 					onclick={() => ondeletefolder(f.name, path, countAll(f))}
@@ -448,7 +448,7 @@
 		{/if}
 		{#if ondelete}
 			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-rose-300 focus:opacity-100"
+				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
 				title="Hapus {r.name}"
 				aria-label="Hapus request {r.name}"
 				onclick={() => ondelete(r, path)}>×</button
@@ -458,7 +458,7 @@
 {/snippet}
 
 <nav class="h-full overflow-y-auto pb-12" aria-label="Koleksi">
-	<div class="sticky top-0 z-10 flex gap-1.5 bg-sidebar px-2.5 pb-2 pt-2.5">
+	<div class="sticky top-0 z-10 flex gap-1.5 bg-sidebar px-2.5 pb-2 pt-2.5 shadow-[0_1px_0_var(--color-edge)]">
 		<div class="relative min-w-0 flex-1">
 			<span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-faint"
 				aria-hidden="true">⌕</span
@@ -571,14 +571,14 @@
 		onclick={() => (movingMany = null)}></button
 	>
 	<div
-		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded border border-edge bg-panel py-1 shadow-2xl"
+		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		style="left: {movingMany.x}px; top: {movingMany.y}px"
 		role="menu"
 		aria-label="Pindahkan {marked.length} request"
 	>
 		{#each allFolders as f (f.label)}
 			<button
-				class="block w-full truncate px-2 py-1 text-left text-[11px] hover:bg-white/10"
+				class="block w-full truncate px-2 py-1 text-left text-[11px] hover:bg-accent-soft"
 				role="menuitem"
 				onclick={() => moveManyTo(f.path)}>{f.label}</button
 			>
@@ -586,7 +586,7 @@
 			<p class="px-2 py-1 text-[11px] text-dim">Belum ada folder.</p>
 		{/each}
 		<button
-			class="mt-1 block w-full border-t border-edge px-2 py-1 text-left text-[11px] hover:bg-white/10"
+			class="mt-1 block w-full border-t border-edge px-2 py-1 text-left text-[11px] hover:bg-accent-soft"
 			role="menuitem"
 			onclick={() => moveManyTo([])}>↑ Akar koleksi</button
 		>
@@ -601,14 +601,14 @@
 		onclick={() => (moving = null)}></button
 	>
 	<div
-		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded border border-edge bg-panel py-1 shadow-2xl"
+		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		style="left: {moving.x}px; top: {moving.y}px"
 		role="menu"
 		aria-label="Pindahkan {moving.req.name}"
 	>
 		{#each allFolders as f (f.label)}
 			<button
-				class="block w-full truncate px-2 py-1 text-left text-[11px] hover:bg-white/10 disabled:opacity-40"
+				class="block w-full truncate px-2 py-1 text-left text-[11px] hover:bg-accent-soft disabled:opacity-40"
 				role="menuitem"
 				disabled={f.path.join('/') === moving.path.join('/')}
 				onclick={() => go(f.path)}>{f.label}</button
@@ -618,7 +618,7 @@
 		{/each}
 		{#if moving.path.length}
 			<button
-				class="mt-1 block w-full border-t border-edge px-2 py-1 text-left text-[11px] hover:bg-white/10"
+				class="mt-1 block w-full border-t border-edge px-2 py-1 text-left text-[11px] hover:bg-accent-soft"
 				role="menuitem"
 				onclick={() => go([])}>↑ Akar koleksi</button
 			>
@@ -637,7 +637,7 @@
 		border: 0;
 		border-radius: var(--radius-sm);
 		background: none;
-		color: inherit;
+		color: var(--color-dim);
 		font: inherit;
 		font-size: 12px;
 		text-align: left;
@@ -648,13 +648,14 @@
 	}
 	.row:hover {
 		background: color-mix(in srgb, var(--color-ink) 7%, transparent);
+		color: var(--color-ink);
 	}
 	/* Active endpoint: readable at a glance without turning the tree into a stripe of color. */
 	.row-on,
 	.row-on:hover {
 		background: var(--color-accent-soft);
 		box-shadow: inset 2px 0 0 var(--color-accent);
-		color: #ffffff;
+		color: var(--color-ink);
 	}
 	/* Baris yang ditandai untuk aksi massal: jelas beda dari tab aktif, tetap terbaca. */
 	.row-mark,

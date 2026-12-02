@@ -22,6 +22,7 @@
 	import AuthGate from '#lib/components/AuthGate.svelte';
 
 	import ShareDialog from '#lib/components/ShareDialog.svelte';
+	import TransferDialog from '#lib/components/TransferDialog.svelte';
 	import ScriptEditor from '#lib/components/ScriptEditor.svelte';
 	import ScriptResults from '#lib/components/ScriptResults.svelte';
 	import RunnerDialog from '#lib/components/RunnerDialog.svelte';
@@ -30,6 +31,7 @@
 
 	let ready = $state(false);
 	let sharing = $state(false);
+	let transfer = $state(false);
 	let running = $state(false);
 	let history = $state(false);
 	let editorTab = $state<'params' | 'headers' | 'auth' | 'body' | 'scripts'>('params');
@@ -116,6 +118,9 @@
 	const queryPairs = $derived.by(() => {
 		if (!tab) return [];
 		const q = tab.url.split('?')[1] ?? '';
+		// `?` atau `?&` tanpa pasangan tetap menghasilkan satu baris kosong: itu cara
+		// addQuery menyiapkan baris baru sebelum key-nya diketik.
+		if (q === '' && tab.url.includes('?')) return [['', '']];
 		return q
 			.split('&')
 			.filter(Boolean)
@@ -131,24 +136,25 @@
 		return [...tab.url.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].trim());
 	});
 
-	/**
-	 * Sumber kebenaran baris Params adalah `queryPairs` (hasil parse URL). Sebelumnya
-	 * "+ Param" menulis ke URL lalu langsung difilter karena key-nya masih kosong, jadi
-	 * baris baru menghilang lagi. Sekarang draft disimpan di sini, dan URL baru
-	 * di-render dari draft yang sudah ada key-nya.
-	 */
-	let queryDraft = $state<[string, string][] | null>(null);
-
-	/** Baris yang ditampilkan: draft saat sedang mengetik, kalau tidak dari URL. */
-	const paramRows = $derived.by(() => {
-		if (queryDraft) return queryDraft;
-		const rows: [string, string][] = queryPairs.map(([k, v]) => [k, v]);
-		// Baris kosong dari URL (tanpa `=`) tampil sebagai baris yang bisa diisi.
-		return rows.length ? rows : [];
-	});
-
-	/** URL dari baris; baris tanpa key diabaikan, nilai kosong tetap ditulis sebagai `key=`. */
-	function renderUrl(rows: [string, string][]) {
+	function setQuery(i: number, k: string, v: string) {
+		if (!tab) return;
+		const next = queryPairs.map((p, idx) =>
+			idx === i ? [k, v] : [p[0], p[1]]
+		);
+		rebuildUrl(next);
+	}
+	function addQuery() {
+		if (!tab) return;
+		// Pasangan kosong tetap ditulis ke URL (`?k=` untuk yang berisi kunci; baris
+		// benar-benar kosong hanya hidup di UI sampai key-nya diisi).
+		const base = tab.url.split('?')[0];
+		tab.url = `${base}?${[...queryPairs.map(([k, v]) => (v === '' ? k : `${k}=${v}`)), ''].join('&')}`;
+		persist(tab);
+	}
+	function removeQuery(i: number) {
+		rebuildUrl(queryPairs.filter((_, idx) => idx !== i));
+	}
+	function rebuildUrl(pairs: string[][]) {
 		if (!tab) return;
 		const base = tab.url.split('?')[0];
 		const q = rows
@@ -328,7 +334,7 @@
 	<div class="relative flex h-dvh overflow-hidden bg-bg">
 		{#if drawer}
 			<button
-				class="fixed inset-0 z-30 bg-black/60 md:hidden"
+				class="fixed inset-0 z-30 bg-shadow/60 md:hidden"
 				aria-label="Tutup panel"
 				onclick={() => (drawer = false)}></button
 			>
@@ -344,6 +350,7 @@
 					drawer = false;
 				}}
 				onshare={() => (sharing = true)}
+				ontransfer={() => (transfer = true)}
 				onrun={() => (running = true)}
 				onhistory={() => (history = true)}
 				onclose={() => (drawer = false)}
@@ -379,6 +386,9 @@
 		{#if sharing}
 			<ShareDialog onclose={() => (sharing = false)} />
 		{/if}
+		{#if transfer}
+			<TransferDialog onclose={() => (transfer = false)} />
+		{/if}
 		{#if running}
 			<RunnerDialog onclose={() => (running = false)} />
 		{/if}
@@ -389,7 +399,7 @@
 		<main class="flex min-w-0 flex-1 flex-col overflow-hidden">
 			<!-- Request tabs, browser style: method dot, name, close, then + -->
 			<div
-				class="flex flex-none items-stretch overflow-x-auto border-b border-edge bg-panel/60"
+				class="flex flex-none items-stretch overflow-x-auto border-b border-edge bg-panel/40"
 				aria-label="Request terbuka"
 			>
 				<button
@@ -402,7 +412,7 @@
 					<div
 						class="group relative flex flex-none items-center gap-1.5 border-r border-edge/70 pl-3 pr-1.5 transition-colors {on
 							? 'bg-bg'
-							: 'text-dim hover:bg-white/[0.03]'}"
+							: 'text-dim hover:bg-wash/[0.03]'}"
 					>
 						{#if on}
 							<!-- Active indicator: a hairline in the brand color, not a full border. -->
@@ -414,7 +424,7 @@
 							aria-hidden="true"
 						></span>
 						<button
-							class="max-w-40 truncate py-2 text-[12px] {on ? 'font-medium text-ink' : ''}"
+							class="max-w-40 truncate py-2.5 text-[12px] {on ? 'font-medium text-ink' : ''}"
 							aria-pressed={on}
 							onclick={() => (app.activeId = t.id)}>{t.name}</button
 						>
@@ -444,10 +454,10 @@
 
 			{#if tab}
 				<!-- Request builder: method + URL + Send, one row. -->
-				<div class="flex flex-none items-center gap-2 border-b border-edge px-3 py-2.5">
+				<div class="flex flex-none items-center gap-2 border-b border-edge bg-panel/30 px-3 py-2">
 					<div class="relative flex-none">
 						<select
-							class="appearance-none rounded-lg border border-edge bg-panel-2 py-2 pl-3 pr-7 font-mono text-[11.5px] font-bold {methodTone[
+							class="appearance-none rounded-md border border-edge bg-panel-2 py-2 pl-3 pr-7 font-mono text-[11.5px] font-bold {methodTone[
 								tab.method
 							] ?? 'text-ink'} transition-colors hover:border-edge-strong focus:border-accent focus:outline-none"
 							bind:value={tab.method}
@@ -461,7 +471,7 @@
 						>
 					</div>
 					<VarInput
-						class="flex-1 {missing.length ? 'ring-1 ring-warn/60 rounded-lg' : ''}"
+						class="flex-1 {missing.length ? 'ring-1 ring-warn/60 rounded-md' : ''}"
 						bind:value={tab.url}
 						onchange={() => persist(tab)}
 						placeholder="https://api.example.com/users"
@@ -506,7 +516,7 @@
 				>
 					<div class="flex min-h-0 flex-col border-b border-edge">
 						<div
-							class="flex flex-none items-center gap-1 overflow-x-auto border-b border-edge px-2 py-1.5"
+							class="flex flex-none items-center gap-1 overflow-x-auto border-b border-edge bg-panel/20 px-2 py-1.5"
 							role="tablist"
 							aria-label="Konfigurasi request"
 						>
@@ -722,7 +732,7 @@
 				<div class="grid flex-1 place-items-center px-6">
 					<div class="max-w-sm text-center">
 						<p
-							class="mx-auto mb-3 grid size-11 place-items-center rounded-xl border border-edge bg-panel text-lg text-dim"
+							class="mx-auto mb-4 grid size-12 place-items-center rounded-xl border border-edge bg-panel text-lg text-dim shadow-lg"
 							aria-hidden="true"
 						>
 							⇥

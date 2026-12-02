@@ -15,9 +15,10 @@
 		renameCollection,
 		renameFolder,
 		renameRequest,
-		saveCollection
-	} from '#lib/state.svelte';
-	import { dataApi } from '#lib/api';
+		saveCollection,
+		toggleTheme,
+		getTheme
+	} from '#lib/state.svelte';	import { dataApi } from '#lib/api';
 	import type { Folder, HistoryEntry, ReqDef } from '#lib/types';
 	import Tree from '#lib/components/Tree.svelte';
 	import EnvEditor from '#lib/components/EnvEditor.svelte';
@@ -29,6 +30,7 @@
 	let {
 		onopen,
 		onshare,
+		ontransfer,
 		onrun,
 		onhistory,
 		onclose,
@@ -36,6 +38,7 @@
 	}: {
 		onopen: (r: ReqDef) => void;
 		onshare: () => void;
+		ontransfer: () => void;
 		onrun: () => void;
 		onhistory: () => void;
 		/** Tutup drawer di layar kecil. */
@@ -62,6 +65,9 @@
 
 	/** Non-destructive prompt: creating a collection never needs an "are you sure". */
 	let creating = $state(false);
+
+	/** Logout dikonfirmasi lewat ConfirmDialog, bukan `window.confirm`. */
+	let confirmingLogout = $state(false);
 
 	async function submitCreate(name: string) {
 		creating = false;
@@ -225,6 +231,8 @@
 		if (id === 'history') refreshHistory();
 	}
 
+	const theme = $derived(getTheme());
+
 	const requestCount = $derived(
 		app.collection.requests.length + app.collection.folders.reduce((n, f) => n + countIn(f), 0)
 	);
@@ -236,20 +244,39 @@
 	aria-label="Panel koleksi"
 >
 	<!-- Header: brand + workspace. Two stacked rows, never wrapping into the tree below. -->
-	<header class="flex flex-col gap-2 border-b border-edge px-3 py-3">
+	<header class="flex flex-col gap-2.5 border-b border-edge px-3 py-3">
 		<div class="flex items-center gap-2">
-			<span
-				class="grid size-7 flex-none place-items-center rounded-lg bg-gradient-to-br from-accent to-[#0b4bd1] font-mono text-[13px] font-bold text-white shadow-sm"
-				aria-hidden="true">p</span
-			>
-			<span class="text-[15px] font-semibold tracking-tight">postmin</span>
+			<img
+				src="/logo.png"
+				alt=""
+				class="size-7 flex-none rounded-lg object-cover shadow-md ring-1 ring-edge"
+				aria-hidden="true"
+			/>
+			<span class="text-[15px] font-semibold tracking-tight">Postmin</span>
 			<span class="ml-auto flex items-center gap-1">
+				<button
+					class="icon-btn"
+					title={theme === 'dark' ? 'Pakai tema terang' : 'Pakai tema gelap'}
+					aria-label={theme === 'dark' ? 'Tema terang' : 'Tema gelap'}
+					onclick={toggleTheme}
+				>
+					{#if theme === 'dark'}
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+							<circle cx="12" cy="12" r="4" />
+							<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+						</svg>
+					{:else}
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+						</svg>
+					{/if}
+				</button>
 				{#if app.user}
 					<button
 						class="icon-btn"
 						title="Keluar dari {app.user.email}"
 						aria-label="Keluar"
-						onclick={logout}>⏻</button
+						onclick={() => (confirmingLogout = true)}>⏻</button
 					>
 				{/if}
 				{#if onclose}
@@ -259,10 +286,10 @@
 		</div>
 
 		{#if app.user}
-			<div class="flex items-center gap-1.5">
-				<div class="relative min-w-0 flex-1">
-					<select
-						class="w-full appearance-none rounded-lg border border-edge bg-panel-2 py-1.5 pl-2.5 pr-7 text-[11.5px] text-ink transition-colors hover:border-edge-strong focus:border-accent focus:outline-none"
+				<div class="flex items-center gap-1.5">
+					<div class="relative min-w-0 flex-1">
+						<select
+							class="field w-full appearance-none py-1.5 pl-2.5 pr-7 text-[11.5px]"
 						value={app.wsId ?? ''}
 						onchange={(e) => switchWorkspace(Number(e.currentTarget.value))}
 						aria-label="Workspace"
@@ -286,6 +313,7 @@
 					disabled={!app.dirty && !!app.activeCollectionId}>Simpan</button
 				>
 				<button class="btn" onclick={onshare} title="Bagikan koleksi">Bagikan</button>
+				<button class="btn" onclick={ontransfer} title="Export / Import koleksi">Export</button>
 			</div>
 
 			<div class="flex items-center gap-1">
@@ -314,27 +342,24 @@
 		{/if}
 	</header>
 
-	<!-- Section tabs -->
-	<div class="flex gap-1 border-b border-edge px-2 py-1.5" role="group" aria-label="Bagian sidebar">
-		{#each TABS as t (t.id)}
-			<button
-				class="flex-1 rounded-md py-1.5 text-[11.5px] font-medium transition-colors {app.sidebar ===
-				t.id
-					? 'bg-panel-2 text-ink shadow-sm'
-					: 'text-dim hover:bg-white/5 hover:text-ink'}"
-				aria-current={app.sidebar === t.id ? 'page' : undefined}
-				onclick={() => pickTab(t.id)}
-			>
-				{t.label}
-			</button>
-		{/each}
-	</div>
+		<!-- Section tabs -->
+		<div class="flex gap-1 border-b border-edge bg-panel/30 px-2 py-1.5" role="group" aria-label="Bagian sidebar">
+			{#each TABS as t (t.id)}
+				<button
+					class="tab flex-1 {app.sidebar === t.id ? 'tab-on' : ''}"
+					aria-current={app.sidebar === t.id ? 'page' : undefined}
+					onclick={() => pickTab(t.id)}
+				>
+					{t.label}
+				</button>
+			{/each}
+		</div>
 
 	<div class="min-h-0 flex-1">
 		{#if app.sidebar === 'collection'}
 			<div class="flex items-center justify-between gap-2 px-3 pb-1 pt-2.5">
 				<button
-					class="caption min-w-0 truncate rounded px-1 text-left uppercase hover:bg-white/5 hover:text-ink focus:text-ink"
+					class="caption min-w-0 truncate rounded px-1 text-left uppercase hover:bg-wash/5 hover:text-ink focus:text-ink"
 					title="Ganti nama koleksi"
 					aria-label="Ganti nama koleksi"
 					onclick={() => (renamingCollection = true)}
@@ -342,11 +367,11 @@
 				>
 					{app.collection.name}{app.dirty ? ' •' : ''}
 				</button>
-				<span class="flex flex-none items-center gap-1.5">
-					<span class="text-[10px] tabular-nums text-faint">{requestCount}</span>
+					<span class="flex flex-none items-center gap-1.5">
+						<span class="rounded-md bg-panel-2 px-1.5 py-0.5 text-[10px] tabular-nums text-faint">{requestCount}</span>
 					{#if app.collections.length}
 						<select
-							class="max-w-28 rounded-md border border-edge bg-panel-2 px-1.5 py-0.5 text-[10px] text-dim hover:border-edge-strong focus:border-accent focus:outline-none"
+							class="field max-w-28 py-0.5 text-[10px]"
 							value={app.activeCollectionId ?? ''}
 							onchange={(e) => openCollection(Number(e.currentTarget.value))}
 							aria-label="Koleksi"
@@ -389,37 +414,37 @@
 				onmovemany={moveMany}
 				ondeletemany={removeMany}
 			/>
-		{:else if app.sidebar === 'history'}
-			<div class="h-full overflow-y-auto py-1.5 pb-12">
-				{#if loadingHistory}
-					<div class="flex items-center gap-2 px-3 py-2 text-[11px] text-dim">
-						<span class="size-3 animate-spin rounded-full border border-edge-strong border-t-accent"
-						></span>
-						memuat…
-					</div>
-				{:else if history.length === 0}
-					<div class="empty">
-						<span>
-							Belum ada history.<br />Kirim request dan hasilnya akan tercatat di sini.
-						</span>
-					</div>
-				{:else}
-					{#each history as h (h.id)}
-						<div
-							class="flex items-center gap-2 px-3 py-1 text-[11px] transition-colors hover:bg-white/5"
-						>
-							<span class="w-12 flex-none font-mono text-[10px] font-bold text-dim">{h.method}</span>
-							<span class="min-w-0 flex-1 truncate" title={h.url}>{h.url}</span>
-							<span
-								class="font-mono tabular-nums {h.status && h.status < 400
-									? 'text-success'
-									: 'text-danger'}">{h.status ?? 'ERR'}</span
-							>
-							<span class="tabular-nums text-faint">{fmtTime(h.created_at)}</span>
+			{:else if app.sidebar === 'history'}
+				<div class="h-full overflow-y-auto py-1.5 pb-12">
+					{#if loadingHistory}
+						<div class="flex items-center gap-2 px-3 py-2 text-[11px] text-dim">
+							<span class="size-3 animate-spin rounded-full border border-edge-strong border-t-accent"
+							></span>
+							memuat…
 						</div>
-					{/each}
-				{/if}
-			</div>
+					{:else if history.length === 0}
+						<div class="empty">
+							<span>
+								Belum ada history.<br />Kirim request dan hasilnya akan tercatat di sini.
+							</span>
+						</div>
+					{:else}
+						{#each history as h (h.id)}
+							<div
+								class="group flex items-center gap-2 mx-1.5 rounded-md border-b border-edge/40 px-2 py-1.5 text-[11px] transition-colors hover:bg-wash/5"
+							>
+								<span class="w-12 flex-none font-mono text-[10px] font-bold text-dim">{h.method}</span>
+								<span class="min-w-0 flex-1 truncate" title={h.url}>{h.url}</span>
+								<span
+									class="rounded px-1 font-mono text-[10px] font-bold tabular-nums {h.status && h.status < 400
+										? 'bg-success-soft text-success'
+										: 'bg-danger-soft text-danger'}">{h.status ?? 'ERR'}</span
+								>
+								<span class="tabular-nums text-faint">{fmtTime(h.created_at)}</span>
+							</div>
+						{/each}
+					{/if}
+				</div>
 		{:else}
 			<EnvEditor />
 		{/if}
@@ -465,6 +490,20 @@
 		submitLabel="Buat koleksi"
 		onsubmit={submitCreate}
 		oncancel={() => (creating = false)}
+	/>
+{/if}
+
+{#if confirmingLogout && app.user}
+	<ConfirmDialog
+		title="Keluar dari Postmin?"
+		message="Sesi akun {app.user.email} akan ditutup."
+		detail={app.dirty ? 'Ada perubahan koleksi yang belum disimpan.' : undefined}
+		confirmLabel="Keluar"
+		onconfirm={() => {
+			confirmingLogout = false;
+			logout();
+		}}
+		oncancel={() => (confirmingLogout = false)}
 	/>
 {/if}
 

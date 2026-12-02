@@ -27,7 +27,7 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="flex items-center gap-1 border-b border-edge px-2 py-1">
+	<div class="flex items-center gap-1 border-b border-edge bg-panel/30 px-2 py-1">
 		<button class="tab {pane === 'pre' ? 'tab-on' : ''}" onclick={() => (pane = 'pre')}>
 			Pre-request{pre.trim() ? ' •' : ''}
 		</button>
@@ -42,7 +42,7 @@
 	</div>
 
 	<textarea
-		class="min-h-0 flex-1 resize-none bg-bg p-3 font-mono text-xs leading-relaxed"
+		class="min-h-0 flex-1 resize-none bg-bg p-3 font-mono text-xs leading-relaxed caret-accent outline-none selection:bg-accent/25"
 		value={pane === 'pre' ? pre : tests}
 		oninput={(e) => update(e.currentTarget.value)}
 		spellcheck="false"
