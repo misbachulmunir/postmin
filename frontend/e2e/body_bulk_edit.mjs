@@ -41,7 +41,7 @@ await page.waitForSelector('aside', { timeout: 15000 });
 
 // env base_url
 await page.getByRole('button', { name: 'Env', exact: true }).click();
-await page.getByRole('button', { name: '+ Variabel' }).click();
+await page.getByRole('button', { name: 'Variabel' }).click();
 await page.getByLabel('Nama variabel').first().fill('base_url');
 await page.getByLabel('Nama variabel').first().press('Tab');
 await page.locator('input:not([aria-label="Nama variabel"])').first().fill(ECHO);

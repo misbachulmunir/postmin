@@ -35,7 +35,7 @@ await signup(owner, OWNER);
 
 // env: satu variabel secret
 await owner.getByRole('button', { name: 'Env', exact: true }).click();
-await owner.getByRole('button', { name: '+ Variabel' }).click();
+await owner.getByRole('button', { name: 'Variabel' }).click();
 await owner.getByLabel('Nama variabel').first().fill('token');
 await owner.getByLabel('Nama variabel').first().press('Tab');
 await owner.locator('input:not([aria-label="Nama variabel"])').first().fill(SECRET_VALUE);
@@ -80,6 +80,11 @@ const pubJson = await owner.evaluate(async (p) => {
 assert(pubJson.status === 200, 'endpoint publik 200 tanpa session');
 assert(!pubJson.text.includes(SECRET_VALUE), 'endpoint publik tidak memuat secret');
 assert(pubJson.text.includes('{{secret}}'), 'secret diganti placeholder di endpoint publik');
+
+// Tutup dialog Bagikan dulu: dialog Export juga punya tombol "Tutup", jadi locator
+// tanpa cakupan dialog akan ambigu.
+await owner.getByRole('dialog', { name: 'Bagikan' }).getByRole('button', { name: 'Tutup' }).click();
+await owner.waitForSelector('[role="dialog"][aria-label="Bagikan"]', { state: 'detached', timeout: 10000 });
 
 // ---------- export dari UI
 await owner.getByRole('button', { name: 'Export', exact: true }).click();

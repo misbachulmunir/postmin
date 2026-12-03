@@ -32,7 +32,7 @@ assert(true, 'register otomatis masuk ke UI');
 // tab Env: beri nama + nilai dua variabel. Nama diisi lewat onchange (blur), jadi
 // setelah mengetik kita tekan Tab agar handler-nya jalan.
 await page.getByRole('button', { name: 'Env', exact: true }).click();
-await page.getByRole('button', { name: '+ Variabel' }).click();
+await page.getByRole('button', { name: 'Variabel' }).click();
 
 const nameInputs = page.getByLabel('Nama variabel');
 const valueInputs = page.locator('input:not([aria-label="Nama variabel"])');
@@ -41,7 +41,7 @@ await nameInputs.first().fill('base_url');
 await nameInputs.first().press('Tab');
 await valueInputs.first().fill('https://httpbin.org');
 
-await page.getByRole('button', { name: '+ Variabel' }).click();
+await page.getByRole('button', { name: 'Variabel' }).click();
 await nameInputs.nth(1).fill('token');
 await nameInputs.nth(1).press('Tab');
 await valueInputs.nth(1).fill('tokensecret');

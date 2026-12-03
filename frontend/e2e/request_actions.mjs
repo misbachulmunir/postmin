@@ -33,7 +33,7 @@ for (const [name, value] of [
 	['base_url', 'https://httpbin.org'],
 	['token', 'demo-token']
 ]) {
-	await page.getByRole('button', { name: '+ Variabel' }).click();
+	await page.getByRole('button', { name: 'Variabel' }).click();
 	const names = page.getByLabel('Nama variabel');
 	await names.last().fill(name);
 	await names.last().press('Tab');

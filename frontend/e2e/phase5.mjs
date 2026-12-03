@@ -30,7 +30,7 @@ assert(true, 'login dan sidebar tampil');
 
 // env: base_url ke echo server lokal
 await page.getByRole('button', { name: 'Env', exact: true }).click();
-await page.getByRole('button', { name: '+ Variabel' }).click();
+await page.getByRole('button', { name: 'Variabel' }).click();
 await page.getByLabel('Nama variabel').first().fill('base_url');
 await page.getByLabel('Nama variabel').first().press('Tab');
 await page.locator('input:not([aria-label="Nama variabel"])').first().fill(ECHO);

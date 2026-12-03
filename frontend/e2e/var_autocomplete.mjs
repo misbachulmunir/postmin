@@ -28,7 +28,7 @@ await page.waitForSelector('aside', { timeout: 15000 });
 // Environment dengan nama yang mirip, untuk menguji urutan saran (prefix dulu).
 await page.getByRole('button', { name: 'Env', exact: true }).click();
 for (const name of ['base_url', 'base_path', 'user_base_url', 'token']) {
-	await page.getByRole('button', { name: '+ Variabel' }).click();
+	await page.getByRole('button', { name: 'Variabel' }).click();
 	const names = page.getByLabel('Nama variabel');
 	await names.last().fill(name);
 	await names.last().press('Tab');
