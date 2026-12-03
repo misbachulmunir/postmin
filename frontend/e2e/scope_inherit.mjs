@@ -45,7 +45,7 @@ await page.waitForSelector('aside', { timeout: 15000 });
 await page.getByRole('button', { name: 'Setelan koleksi', exact: true }).click();
 let dialog = page.getByRole('dialog');
 await dialog.waitFor({ timeout: 5000 });
-await dialog.getByRole('button', { name: '+ Header' }).click();
+await dialog.getByRole('button', { name: 'Tambah header' }).click();
 await dialog.getByLabel('Nama header warisan 1').fill('x-collection');
 await dialog.getByLabel('Nilai header warisan x-collection').fill('dari-koleksi');
 await dialog.locator('label:has-text("Tipe auth") select').selectOption('bearer');
@@ -61,7 +61,7 @@ await httpbin.hover();
 await page.getByRole('button', { name: 'Setelan folder httpbin' }).click();
 dialog = page.getByRole('dialog');
 await dialog.waitFor({ timeout: 5000 });
-await dialog.getByRole('button', { name: '+ Header' }).click();
+await dialog.getByRole('button', { name: 'Tambah header' }).click();
 await dialog.getByLabel('Nama header warisan 1').fill('x-folder');
 await dialog.getByLabel('Nilai header warisan x-folder').fill('dari-folder');
 assert(

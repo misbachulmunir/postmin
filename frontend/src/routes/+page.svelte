@@ -628,12 +628,14 @@
 										</button>
 									</div>
 								{/each}
-								<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addQuery}>
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
-										<path d="M12 5v14M5 12h14" />
-									</svg>
-									+ Param
-								</button>
+					<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addQuery} aria-label="Tambah parameter">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+							<path d="M4 8h8M16 8h4M4 16h4M12 16h8" />
+							<circle cx="14" cy="8" r="2" />
+							<circle cx="10" cy="16" r="2" />
+						</svg>
+						<span class="truncate">Param</span>
+					</button>
 								{#if urlVars.length}
 									<p class="mt-2 ml-6 text-[11px] text-dim">
 										Variabel di URL: <span class="font-mono text-ink/80">{urlVars.join(', ')}</span>
@@ -717,11 +719,12 @@
 										</button>
 									</div>
 								{/each}
-								<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addHeader}>
-									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3" aria-hidden="true">
-										<path d="M12 5v14M5 12h14" />
+								<button class="btn mt-1.5 ml-6 flex items-center gap-1" onclick={addHeader} aria-label="Tambah header">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+										<rect x="3" y="4" width="18" height="16" rx="2" />
+										<path d="M3 10h18" />
 									</svg>
-									+ Header
+									<span class="truncate">Header</span>
 								</button>
 							</div>
 						{:else if editorTab === 'auth'}

@@ -98,7 +98,7 @@ assert((await url.inputValue()) === '{{tok', 'Escape tidak mengubah teks');
 // ---------- 6. header pakai autocomplete yang sama
 await url.fill('https://api.test/x');
 await page.getByRole('button', { name: /^Headers/ }).click();
-await page.getByRole('button', { name: '+ Header' }).click();
+await page.getByRole('button', { name: 'Tambah header' }).click();
 const headerName = page.locator('input[placeholder="Header-Name"]').first();
 await headerName.fill('Authorization');
 const headerValue = page.getByLabel('Nilai header Authorization');
