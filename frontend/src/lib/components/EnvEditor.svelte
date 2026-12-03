@@ -35,25 +35,25 @@
 </script>
 
 <div class="flex h-full min-h-0 flex-col">
-	<div class="flex items-center gap-2 border-b border-edge bg-panel/30 px-3 py-2">
+	<div class="flex flex-wrap items-center gap-2 border-b border-edge bg-panel/30 px-3 py-2">
 		<select
-			class="field px-2 py-1 text-[11px]"
+			class="field min-w-0 flex-1 px-2 py-1 text-[11px]"
 			bind:value={app.envIndex}
 			aria-label="Environment aktif"
 		>
 			{#each app.environments as e, i (e.name + i)}<option value={i}>{e.name}</option>{/each}
 		</select>
-		<button class="btn" onclick={addVar}>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+		<button class="btn min-w-0 px-2" onclick={addVar}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5 flex-none" aria-hidden="true">
 				<path d="M12 5v14M5 12h14" />
 			</svg>
-			+ Variabel
+			<span class="truncate">Variabel</span>
 		</button>
-		<button class="btn ml-auto" onclick={saveEnvironment}>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+		<button class="btn ml-auto min-w-0 px-2" onclick={saveEnvironment}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
 				<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" /><path d="M17 21v-8H7v8M7 3v5h8" />
 			</svg>
-			Simpan
+			<span class="truncate">Simpan</span>
 		</button>
 	</div>
 
@@ -64,35 +64,35 @@
 				<code>&#123;&#123;base_url}}</code> di URL.
 			</p>
 		{:else}
-			<div class="mb-1 flex gap-1.5 pl-0.5">
-				<span class="caption w-40 flex-none uppercase">Nama</span>
-				<span class="caption flex-1 uppercase">Value</span>
+			<div class="mb-1 flex gap-1 pl-0.5">
+				<span class="caption min-w-0 flex-1 uppercase">Nama</span>
+				<span class="caption min-w-0 flex-[1.4] uppercase">Value</span>
 			</div>
 			{#each pairs as [key, v] (key)}
-				<div class="mb-1 flex items-center gap-1.5 rounded-lg px-1.5 py-1 transition-colors hover:bg-wash/[0.03]">
+				<div class="mb-1 flex items-center gap-1 rounded-lg px-1 py-1 transition-colors hover:bg-wash/[0.03]">
 					<input
-						class="field w-40"
+						class="field min-w-0 flex-1"
 						value={key}
 						spellcheck="false"
 						aria-label="Nama variabel"
 						onchange={(e) => renameVar(key, e.currentTarget.value)}
 					/>
 					<input
-						class="field min-w-0 flex-1"
+						class="field min-w-0 flex-[1.4]"
 						type={v.secret ? 'password' : 'text'}
 						value={v.value}
 						oninput={(e) => setVar(key, e.currentTarget.value)}
 						spellcheck="false"
 					/>
 					<button
-						class="btn px-2 py-0.5 text-[10.5px] {v.secret ? 'border-accent/50 bg-accent-soft text-accent' : ''}"
+						class="btn min-w-0 flex-none px-1.5 py-0.5 text-[10.5px] {v.secret ? 'border-accent/50 bg-accent-soft text-accent' : ''}"
 						onclick={() => toggleSecret(key)}
 						title="Tandai sebagai secret (di-mask, tidak ikut export)"
 						aria-pressed={v.secret}
 					>
-						{v.secret ? 'secret' : 'biasa'}
+						<span class="truncate">{v.secret ? 'secret' : 'biasa'}</span>
 					</button>
-					<button class="icon-btn size-6 flex-none" aria-label="Hapus variabel {key}" onclick={() => removeVar(key)}>
+					<button class="icon-btn size-6 flex-none" aria-label="Hapus {key} dari environment" onclick={() => removeVar(key)}>
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
 							<path d="M6 6l12 12M18 6L6 18" />
 						</svg>

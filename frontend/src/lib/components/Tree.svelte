@@ -293,7 +293,7 @@
 </script>
 
 {#snippet req(r: ReqDef, depth: number, path: string[])}
-	<div class="group flex items-center">
+	<div class="group relative flex items-center">
 		{#if renamingReq === r}
 			<input
 				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
@@ -311,7 +311,7 @@
 			<button
 				class="row {activeId === r.id && !marked.includes(r.id) ? 'row-on' : ''} {marked.includes(r.id)
 					? 'row-mark'
-					: ''}"
+					: ''} {curlFor || onduplicate || onmove || ondelete ? 'row-actions' : ''}"
 				style="padding-left: {depth * 12 + 10}px"
 				onclick={(e) => {
 					// Shift/Ctrl/Cmd = pilih, bukan buka. Klik biasa tetap membuka tab.
@@ -336,59 +336,65 @@
 				<span class="truncate">{r.name}</span>
 			</button>
 		{/if}
-		{#if curlFor}
-			<button
-				class="flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-				title={copiedId === r.id ? 'cURL tersalin' : 'Salin sebagai cURL'}
-				aria-label="Salin {r.name} ke papan klip"
-				onclick={() => copyCurl(curlFor(r), r.id)}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-					{#if copiedId === r.id}
-						<path d="M20 6 9 17l-5-5" />
-					{:else}
-						<path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3" /><rect x="3" y="8" width="13" height="13" rx="2" />
-					{/if}
-				</svg>
-			</button>
+		{#if curlFor || onduplicate || onmove || ondelete}
+			<!-- Aksi per-request menumpang di atas baris saat hover. Kalau ikut alur, empat
+			     tombol ini memakan ~88px dan mendorong baris keluar saat sidebar sempit. -->
+			<span class="actions">
+				{#if curlFor}
+					<button
+						class="act text-dim hover:text-accent"
+						title={copiedId === r.id ? 'cURL tersalin' : 'Salin sebagai cURL'}
+						aria-label="Salin {r.name} ke papan klip"
+						onclick={() => copyCurl(curlFor(r), r.id)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							{#if copiedId === r.id}
+								<path d="M20 6 9 17l-5-5" />
+							{:else}
+								<path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3" /><rect x="3" y="8" width="13" height="13" rx="2" />
+							{/if}
+						</svg>
+					</button>
+				{/if}
+				{#if onduplicate}
+					<button
+						class="act text-dim hover:text-accent"
+						title="Duplikat {r.name}"
+						aria-label="Duplikat request {r.name}"
+						onclick={() => onduplicate(r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+						</svg>
+					</button>
+				{/if}
+				{#if onmove}
+					<button
+						class="act text-dim hover:text-accent"
+						title="Pindahkan {r.name} ke folder lain"
+						aria-label="Pindahkan request {r.name}"
+						onclick={(e) => startMove(e, r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M5 12h14M13 6l6 6-6 6" />
+						</svg>
+					</button>
+				{/if}
+				{#if ondelete}
+					<button
+						class="act text-dim hover:text-danger"
+						title="Hapus {r.name}"
+						aria-label="Hapus request {r.name}"
+						onclick={() => ondelete(r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+						</svg>
+					</button>
+				{/if}
+			</span>
 		{/if}
-		{#if onduplicate}
-			<button
-				class="flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-				title="Duplikat {r.name}"
-				aria-label="Duplikat request {r.name}"
-				onclick={() => onduplicate(r, path)}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-					<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-				</svg>
-			</button>
-		{/if}
-		{#if onmove}
-			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-				title="Pindahkan {r.name} ke folder lain"
-				aria-label="Pindahkan request {r.name}"
-				onclick={(e) => startMove(e, r, path)}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</button>
-		{/if}
-		{#if ondelete}
-			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
-				title="Hapus {r.name}"
-				aria-label="Hapus request {r.name}"
-				onclick={() => ondelete(r, path)}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
-					</svg>
-				</button>
-			{/if}
-		</div>
-	{/snippet}
+	</div>
+{/snippet}
 
 {#snippet folderhead(f: Folder, depth: number, path: string[])}
-	<div class="group flex items-center">
+	<div class="group relative flex items-center">
 		{#if renaming === f}
 			<input
 				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
@@ -403,7 +409,7 @@
 			/>
 		{:else}
 			<button
-				class="row row-folder"
+				class="row row-folder {onscopefolder || onaddfolder || ondeletefolder ? 'row-actions' : ''}"
 				style="padding-left: {depth * 12 + 10}px"
 				onclick={() => (open[f.id] = !open[f.id])}
 				ondblclick={() => onrenamefolder && beginRename(f)}
@@ -416,38 +422,42 @@
 				{/if}
 				<span class="ml-auto flex-none text-[10px] tabular-nums text-faint">{countAll(f)}</span>
 			</button>
-			{#if onscopefolder}
-				<button
-					class="flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-					title="Header & auth folder {f.name}"
-					aria-label="Setelan folder {f.name}"
-					onclick={() => onscopefolder([...path, f.name])}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-					</svg>
-				</button>
-			{/if}
-			{#if onaddfolder}
-				<button
-					class="flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-					title="Folder baru di dalam {f.name}"
-					aria-label="Folder baru di dalam {f.name}"
-					onclick={() => onaddfolder([...path, f.name])}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z" /><path d="M12 10v6M9 13h6" />
-					</svg>
-				</button>
-			{/if}
-			{#if ondeletefolder}
-				<button
-					class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
-					title="Hapus folder {f.name} beserta isinya"
-					aria-label="Hapus folder {f.name}"
-					onclick={() => ondeletefolder(f.name, path, countAll(f))}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
-					</svg>
-				</button>
+			{#if onscopefolder || onaddfolder || ondeletefolder}
+				<span class="actions">
+					{#if onscopefolder}
+						<button
+							class="act text-dim hover:text-accent"
+							title="Header & auth folder {f.name}"
+							aria-label="Setelan folder {f.name}"
+							onclick={() => onscopefolder([...path, f.name])}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+							</svg>
+						</button>
+					{/if}
+					{#if onaddfolder}
+						<button
+							class="act text-dim hover:text-accent"
+							title="Folder baru di dalam {f.name}"
+							aria-label="Folder baru di dalam {f.name}"
+							onclick={() => onaddfolder([...path, f.name])}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z" /><path d="M12 10v6M9 13h6" />
+							</svg>
+						</button>
+					{/if}
+					{#if ondeletefolder}
+						<button
+							class="act text-dim hover:text-danger"
+							title="Hapus folder {f.name} beserta isinya"
+							aria-label="Hapus folder {f.name}"
+							onclick={() => ondeletefolder(f.name, path, countAll(f))}>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+							</svg>
+						</button>
+					{/if}
+				</span>
 			{/if}
 		{/if}
 	</div>
@@ -467,11 +477,11 @@
 {/snippet}
 
 {#snippet hitreq(r: ReqDef, path: string[])}
-	<div class="group flex items-center">
+	<div class="group relative flex items-center">
 		<button
 			class="row {activeId === r.id && !marked.includes(r.id) ? 'row-on' : ''} {marked.includes(r.id)
 				? 'row-mark'
-				: ''}"
+				: ''} {curlFor || onduplicate || onmove || ondelete ? 'row-actions' : ''}"
 			onclick={(e) => {
 				if (e.shiftKey || e.metaKey || e.ctrlKey) {
 					e.preventDefault();
@@ -495,27 +505,57 @@
 				>
 			</span>
 		</button>
-		{#if onmove}
-			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-accent focus:opacity-100"
-				title="Pindahkan {r.name} ke folder lain"
-				aria-label="Pindahkan request {r.name}"
-				onclick={(e) => startMove(e, r, path)}>
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-					<path d="M5 12h14M13 6l6 6-6 6" />
-				</svg>
-			</button>
-		{/if}
-		{#if ondelete}
-			<button
-				class="mr-1 flex-none rounded px-1 text-dim opacity-0 group-hover:opacity-100 hover:text-danger focus:opacity-100"
-				title="Hapus {r.name}"
-				aria-label="Hapus request {r.name}"
-				onclick={() => ondelete(r, path)}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
-					</svg>
-				</button>
+		{#if curlFor || onduplicate || onmove || ondelete}
+			<span class="actions">
+				{#if curlFor}
+					<button
+						class="act text-dim hover:text-accent"
+						title={copiedId === r.id ? 'cURL tersalin' : 'Salin sebagai cURL'}
+						aria-label="Salin {r.name} ke papan klip"
+						onclick={() => copyCurl(curlFor(r), r.id)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							{#if copiedId === r.id}
+								<path d="M20 6 9 17l-5-5" />
+							{:else}
+								<path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3" /><rect x="3" y="8" width="13" height="13" rx="2" />
+							{/if}
+						</svg>
+					</button>
+				{/if}
+				{#if onduplicate}
+					<button
+						class="act text-dim hover:text-accent"
+						title="Duplikat {r.name}"
+						aria-label="Duplikat request {r.name}"
+						onclick={() => onduplicate(r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+						</svg>
+					</button>
+				{/if}
+				{#if onmove}
+					<button
+						class="act text-dim hover:text-accent"
+						title="Pindahkan {r.name} ke folder lain"
+						aria-label="Pindahkan request {r.name}"
+						onclick={(e) => startMove(e, r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M5 12h14M13 6l6 6-6 6" />
+						</svg>
+					</button>
+				{/if}
+				{#if ondelete}
+					<button
+						class="act text-dim hover:text-danger"
+						title="Hapus {r.name}"
+						aria-label="Hapus request {r.name}"
+						onclick={() => ondelete(r, path)}>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+							<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+						</svg>
+					</button>
+				{/if}
+			</span>
 		{/if}
 	</div>
 {/snippet}
@@ -712,7 +752,8 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		width: 100%;
+		flex: 1 1 auto;
+		min-width: 0;
 		padding: 5px 10px;
 		margin: 0 4px;
 		border: 0;
@@ -726,6 +767,50 @@
 		transition:
 			background-color 120ms ease,
 			color 120ms ease;
+	}
+	/* Ruang untuk tombol aksi yang menumpang di kanan baris. */
+	.row-actions {
+		padding-right: 92px;
+	}
+	/* Aksi per-request: menumpang di atas baris, jadi tidak pernah menambah lebar. */
+	.actions {
+		position: absolute;
+		right: 4px;
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		align-items: center;
+		gap: 1px;
+		padding-left: 6px;
+		border-radius: 4px;
+		background: linear-gradient(to right, transparent, var(--color-sidebar) 18px);
+	}
+	.act {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		border: 0;
+		border-radius: 4px;
+		background: transparent;
+		cursor: pointer;
+		opacity: 0;
+		transition:
+			opacity 120ms ease,
+			background-color 120ms ease;
+	}
+	.group:hover .act,
+	.act:focus-visible {
+		opacity: 1;
+	}
+	.act:hover {
+		background: color-mix(in srgb, var(--color-wash) 10%, transparent);
+	}
+	@media (hover: none) {
+		.act {
+			opacity: 1;
+		}
 	}
 	.row:hover {
 		background: color-mix(in srgb, var(--color-ink) 7%, transparent);

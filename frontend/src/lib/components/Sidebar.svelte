@@ -451,62 +451,70 @@
 
 	<div class="min-h-0 flex-1">
 		{#if app.sidebar === 'collection'}
-			<div class="flex items-center justify-between gap-2 px-3 pb-1 pt-2.5">
-				<button
-					class="caption min-w-0 truncate rounded px-1 text-left uppercase hover:bg-wash/5 hover:text-ink focus:text-ink"
-					title="Ganti nama koleksi"
-					aria-label="Ganti nama koleksi"
-					onclick={() => (renamingCollection = true)}
-					disabled={!app.activeCollectionId}
-				>
-					{app.collection.name}{app.dirty ? ' •' : ''}
-				</button>
-					<span class="flex flex-none items-center gap-1.5">
-						<span class="rounded-md bg-panel-2 px-1.5 py-0.5 text-[10px] tabular-nums text-faint">{requestCount}</span>
+			<div class="flex flex-col gap-1.5 px-3 pb-1.5 pt-2.5">
+				<div class="flex min-w-0 items-center gap-1.5">
+					<button
+						class="caption min-w-0 flex-1 truncate rounded px-1 text-left uppercase hover:bg-wash/5 hover:text-ink focus:text-ink"
+						title="Ganti nama koleksi"
+						aria-label="Ganti nama koleksi"
+						onclick={() => (renamingCollection = true)}
+						disabled={!app.activeCollectionId}
+					>
+						{app.collection.name}{app.dirty ? ' •' : ''}
+					</button>
+					<span class="flex-none rounded-md bg-panel-2 px-1.5 py-0.5 text-[10px] tabular-nums text-faint">{requestCount}</span>
+				</div>
+				<!-- Kontrol koleksi di baris sendiri: select + 3 tombol tidak muat sebaris
+				     dengan nama koleksi tanpa melimpah keluar panel. -->
+				<div class="flex min-w-0 items-center gap-1">
 					{#if app.collections.length}
 						<select
-							class="field max-w-28 py-0.5 text-[10px]"
+							class="field min-w-0 flex-1 py-0.5 text-[10px]"
 							value={app.activeCollectionId ?? ''}
 							onchange={(e) => openCollection(Number(e.currentTarget.value))}
 							aria-label="Koleksi"
 						>
 							{#each app.collections as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
 						</select>
+					{:else}
+						<span class="min-w-0 flex-1 text-[10px] text-faint">Belum ada koleksi tersimpan</span>
 					{/if}
-					<button
-						class="icon-btn"
-						title="Header & auth koleksi"
-						aria-label="Setelan koleksi"
-						onclick={() => (scopePath = null)}
-					>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-							<circle cx="12" cy="12" r="3" />
-							<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-						</svg>
-					</button>
-					<button
-						class="icon-btn"
-						title="Gabung koleksi lain ke koleksi ini"
-						aria-label="Gabung koleksi"
-						disabled={app.collections.length < 2 || !app.activeCollectionId}
-						onclick={() => (merging = true)}
-					>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-							<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
-						</svg>
-					</button>
-					<button
-						class="icon-btn"
-						title="Buat koleksi baru"
-						aria-label="Koleksi baru"
-						onclick={() => (creating = true)}
-					>
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-							<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7" />
-							<path d="M12 11v6M9 14h6" />
-						</svg>
-					</button>
-				</span>
+					<span class="flex flex-none items-center gap-0.5">
+						<button
+							class="icon-btn"
+							title="Header & auth koleksi"
+							aria-label="Setelan koleksi"
+							onclick={() => (scopePath = null)}
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<circle cx="12" cy="12" r="3" />
+								<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+							</svg>
+						</button>
+						<button
+							class="icon-btn"
+							title="Gabung koleksi lain ke koleksi ini"
+							aria-label="Gabung koleksi"
+							disabled={app.collections.length < 2 || !app.activeCollectionId}
+							onclick={() => (merging = true)}
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
+							</svg>
+						</button>
+						<button
+							class="icon-btn"
+							title="Buat koleksi baru"
+							aria-label="Koleksi baru"
+							onclick={() => (creating = true)}
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+								<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7" />
+								<path d="M12 11v6M9 14h6" />
+							</svg>
+						</button>
+					</span>
+				</div>
 			</div>
 			<Tree
 				collection={app.collection}
