@@ -38,7 +38,7 @@
 </script>
 
 <div
-	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
+	class="fixed inset-0 z-50 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Header dan auth {title}"
@@ -115,11 +115,11 @@
 						</button>
 					</div>
 				{/each}
-				<button class="btn mt-1.5" onclick={addHeader}>
+				<button class="btn mt-1.5" onclick={addHeader} aria-label="Tambah header">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
 						<path d="M12 5v14M5 12h14" />
 					</svg>
-					<span class="truncate">Tambah header</span>
+					<span class="truncate">Header</span>
 				</button>
 			</div>
 

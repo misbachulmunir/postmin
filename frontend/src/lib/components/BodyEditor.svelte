@@ -217,17 +217,17 @@
 				</div>
 			{/each}
 			<div class="mt-1 flex gap-1.5">
-				<button class="btn" onclick={addField}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+				<button class="btn min-w-0 px-2" onclick={addField} aria-label="Tambah field">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5 flex-none" aria-hidden="true">
 						<path d="M12 5v14M5 12h14" />
 					</svg>
-					+ Field
+					<span class="truncate">Field</span>
 				</button>
-				<button class="btn ml-auto" onclick={openBulk} aria-label="Bulk edit field">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+				<button class="btn ml-auto min-w-0 px-2" onclick={openBulk} aria-label="Bulk edit field">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
 						<path d="M4 6h16M4 12h16M4 18h10" />
 					</svg>
-					Bulk edit
+					<span class="truncate">Bulk edit</span>
 				</button>
 			</div>
 
@@ -328,17 +328,17 @@
 				</div>
 			{/each}
 			<div class="mt-1 flex gap-1.5">
-				<button class="btn" onclick={() => addPart(false)}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
+				<button class="btn min-w-0 px-2" onclick={() => addPart(false)} aria-label="Tambah field">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5 flex-none" aria-hidden="true">
 						<path d="M12 5v14M5 12h14" />
 					</svg>
-					+ Field
+					<span class="truncate">Field</span>
 				</button>
-				<button class="btn" onclick={() => addPart(true)}>
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-						<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" /><path d="M12 12v6M9 15h6" />
+				<button class="btn min-w-0 px-2" onclick={() => addPart(true)} aria-label="Tambah file">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5 flex-none" aria-hidden="true">
+						<path d="M12 5v14M5 12h14" />
 					</svg>
-					+ File
+					<span class="truncate">File</span>
 				</button>
 			</div>
 		</div>

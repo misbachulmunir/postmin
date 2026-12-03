@@ -311,7 +311,7 @@
 			<button
 				class="row {activeId === r.id && !marked.includes(r.id) ? 'row-on' : ''} {marked.includes(r.id)
 					? 'row-mark'
-					: ''} {curlFor || onduplicate || onmove || ondelete ? 'row-actions' : ''}"
+					: ''}"
 				style="padding-left: {depth * 12 + 10}px"
 				onclick={(e) => {
 					// Shift/Ctrl/Cmd = pilih, bukan buka. Klik biasa tetap membuka tab.
@@ -409,7 +409,7 @@
 			/>
 		{:else}
 			<button
-				class="row row-folder {onscopefolder || onaddfolder || ondeletefolder ? 'row-actions' : ''}"
+				class="row row-folder"
 				style="padding-left: {depth * 12 + 10}px"
 				onclick={() => (open[f.id] = !open[f.id])}
 				ondblclick={() => onrenamefolder && beginRename(f)}
@@ -481,7 +481,7 @@
 		<button
 			class="row {activeId === r.id && !marked.includes(r.id) ? 'row-on' : ''} {marked.includes(r.id)
 				? 'row-mark'
-				: ''} {curlFor || onduplicate || onmove || ondelete ? 'row-actions' : ''}"
+				: ''}"
 			onclick={(e) => {
 				if (e.shiftKey || e.metaKey || e.ctrlKey) {
 					e.preventDefault();
@@ -560,7 +560,7 @@
 	</div>
 {/snippet}
 
-<nav class="h-full overflow-y-auto pb-12" aria-label="Koleksi">
+<nav class="min-h-0 flex-1 overflow-y-auto pb-12" aria-label="Koleksi">
 	<div class="sticky top-0 z-10 flex gap-1.5 bg-sidebar px-2.5 pb-2 pt-2.5 shadow-[0_1px_0_var(--color-edge)]">
 		<div class="relative min-w-0 flex-1">
 			<span class="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-faint"
@@ -687,12 +687,12 @@
 
 {#if movingMany}
 	<button
-		class="fixed inset-0 z-20 cursor-default"
+		class="fixed inset-0 z-45 cursor-default"
 		aria-label="Tutup menu pindah"
 		onclick={() => (movingMany = null)}></button
 	>
 	<div
-		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
+		class="fixed z-50 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		style="left: {movingMany.x}px; top: {movingMany.y}px"
 		role="menu"
 		aria-label="Pindahkan {marked.length} request"
@@ -717,12 +717,12 @@
 {#if moving}
 	<!-- Backdrop transparan: klik di mana pun menutup menu. -->
 	<button
-		class="fixed inset-0 z-20 cursor-default"
+		class="fixed inset-0 z-45 cursor-default"
 		aria-label="Tutup menu pindah"
 		onclick={() => (moving = null)}></button
 	>
 	<div
-		class="fixed z-30 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
+		class="fixed z-50 max-h-72 w-52 overflow-y-auto rounded-lg border border-edge bg-panel-2 py-1 shadow-[0_12px_32px_-8px_color-mix(in_srgb,_var(--color-shadow)_67%,_transparent),0_0_0_1px_color-mix(in_srgb,_var(--color-wash)_3%,_transparent)]"
 		style="left: {moving.x}px; top: {moving.y}px"
 		role="menu"
 		aria-label="Pindahkan {moving.req.name}"
@@ -768,11 +768,9 @@
 			background-color 120ms ease,
 			color 120ms ease;
 	}
-	/* Ruang untuk tombol aksi yang menumpang di kanan baris. */
-	.row-actions {
-		padding-right: 92px;
-	}
-	/* Aksi per-request: menumpang di atas baris, jadi tidak pernah menambah lebar. */
+	/* Aksi per-request menumpang di atas baris: tidak memesan lebar, jadi nama tidak
+	   terpotong di panel sempit. Panel aksinya sendiri baru muncul saat hover/fokus;
+	   kalau selalu tergambar, latarnya menutup ujung baris walau ikonnya transparan. */
 	.actions {
 		position: absolute;
 		right: 4px;
@@ -781,9 +779,20 @@
 		display: flex;
 		align-items: center;
 		gap: 1px;
-		padding-left: 6px;
-		border-radius: 4px;
-		background: linear-gradient(to right, transparent, var(--color-sidebar) 18px);
+		padding: 1px 2px;
+		border: 1px solid var(--color-edge);
+		border-radius: 5px;
+		background: var(--color-panel-2);
+		box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--color-shadow) 67%, transparent);
+		opacity: 0;
+		transition: opacity 120ms ease;
+	}
+	/* Hanya hover yang menampilkan panel. `:focus-within` pada baris tidak dipakai: klik
+	   baris langsung memfokuskannya, panel jadi tampil tanpa hover dan latarnya menutup
+	   ujung baris sehingga teks request terlihat kosong. */
+	.group:hover .actions,
+	.actions:focus-within {
+		opacity: 1;
 	}
 	.act {
 		display: inline-flex;
@@ -795,20 +804,14 @@
 		border-radius: 4px;
 		background: transparent;
 		cursor: pointer;
-		opacity: 0;
-		transition:
-			opacity 120ms ease,
-			background-color 120ms ease;
-	}
-	.group:hover .act,
-	.act:focus-visible {
-		opacity: 1;
+		transition: background-color 120ms ease;
 	}
 	.act:hover {
 		background: color-mix(in srgb, var(--color-wash) 10%, transparent);
 	}
+	/* Layar sentuh tidak punya hover: panel aksi tampil permanen, tapi tetap menumpang. */
 	@media (hover: none) {
-		.act {
+		.actions {
 			opacity: 1;
 		}
 	}

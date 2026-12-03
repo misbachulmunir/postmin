@@ -449,7 +449,10 @@
 			{/each}
 		</div>
 
-	<div class="min-h-0 flex-1">
+	<!-- Kolom flex: panel Koleksi punya header sendiri di atas <Tree>, jadi tree harus
+	     mendapat sisa tinggi (flex-1) alih-alih 100% container yang membuat dasarnya
+	     terpotong oleh root yang `overflow-hidden`. -->
+	<div class="flex min-h-0 flex-1 flex-col">
 		{#if app.sidebar === 'collection'}
 			<div class="flex flex-col gap-1.5 px-3 pb-1.5 pt-2.5">
 				<div class="flex min-w-0 items-center gap-1.5">
@@ -533,7 +536,7 @@
 				{curlFor}
 			/>
 			{:else if app.sidebar === 'history'}
-				<div class="h-full overflow-y-auto py-1.5 pb-12">
+				<div class="min-h-0 flex-1 overflow-y-auto py-1.5 pb-12">
 					{#if loadingHistory}
 						<div class="flex items-center gap-2 px-3 py-2 text-[11px] text-dim">
 							<span class="size-3 animate-spin rounded-full border border-edge-strong border-t-accent"

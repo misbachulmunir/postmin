@@ -67,20 +67,20 @@ assert(hasFormData === 1, 'tipe body form-data tersedia');
 await typeSelect.selectOption('multipart');
 await page.waitForTimeout(200);
 assert(
-	await page.getByRole('button', { name: '+ File', exact: true }).isVisible(),
-	'editor multipart punya tombol + File'
+	await page.getByRole('button', { name: 'Tambah file', exact: true }).isVisible(),
+	'editor multipart punya tombol Tambah file'
 );
 
 // ---------- 2. field teks dengan variabel di-resolve server
-await page.getByRole('button', { name: '+ Field', exact: true }).click();
+await page.getByRole('button', { name: 'Tambah field', exact: true }).click();
 await page.getByLabel('Nama field multipart 1').fill('user');
 await page.getByLabel('Nilai field user').fill('budi');
-await page.getByRole('button', { name: '+ Field', exact: true }).click();
+await page.getByRole('button', { name: 'Tambah field', exact: true }).click();
 await page.getByLabel('Nama field multipart 2').fill('host');
 await page.getByLabel('Nilai field host').fill('{{base_url}}');
 
 // ---------- 3. field file
-await page.getByRole('button', { name: '+ File', exact: true }).click();
+await page.getByRole('button', { name: 'Tambah file', exact: true }).click();
 await page.getByLabel('Nama field multipart 3').fill('avatar');
 await page.locator('input[type="file"]').last().setInputFiles({
 	name: 'catatan.txt',

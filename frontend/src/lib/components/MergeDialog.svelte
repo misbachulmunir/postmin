@@ -27,7 +27,7 @@
 </script>
 
 <div
-	class="fixed inset-0 z-30 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
+	class="fixed inset-0 z-50 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="presentation"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) onclose();

@@ -62,7 +62,7 @@
 </script>
 
 <div
-	class="fixed inset-0 z-20 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
+	class="fixed inset-0 z-50 grid place-items-center bg-shadow/65 p-4 backdrop-blur-[2px]"
 	role="dialog"
 	aria-modal="true"
 	aria-label="Collection Runner"
