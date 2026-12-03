@@ -296,7 +296,7 @@
 	<div class="group relative flex items-center">
 		{#if renamingReq === r}
 			<input
-				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
+				class="field mx-2 min-w-0 flex-1 py-0.5 text-[11px]"
 				bind:value={reqRenameDraft}
 				bind:this={reqRenameEl}
 				maxlength="100"
@@ -397,7 +397,7 @@
 	<div class="group relative flex items-center">
 		{#if renaming === f}
 			<input
-				class="field mx-1 min-w-0 flex-1 py-0.5 text-[11px]"
+				class="field mx-2 min-w-0 flex-1 py-0.5 text-[11px]"
 				bind:value={renameDraft}
 				bind:this={renameEl}
 				aria-label="Nama folder"
