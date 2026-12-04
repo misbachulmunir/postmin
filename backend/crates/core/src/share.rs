@@ -568,21 +568,40 @@ fn path_group_name(path: &str) -> Option<String> {
         .map(|seg| seg.to_string())
 }
 
+/// Skema yang bisa dipakai klien; selain ini ditolak supaya `wget ...` tidak lolos jadi URL.
+fn is_http_url(t: &str) -> bool {
+    let lower = t.to_ascii_lowercase();
+    lower.starts_with("http://") || lower.starts_with("https://")
+}
+
+/// URL yang boleh masuk editor: berskema, atau templat `{{base}}/path` hasil ekspor Postmin.
+fn looks_like_url(t: &str) -> bool {
+    is_http_url(t) || t.starts_with("{{")
+}
+
 /// cURL import: handles the flags people actually paste (`-X`, `-H`, `-d`, `-u`,
 /// `--data-raw`, `--data`, `-b`). Anything unknown is ignored rather than fatal.
 pub fn from_curl(input: &str, name: &str) -> Result<Request, String> {
     let tokens = shell_split(input);
     let mut method: Option<Method> = None;
     let mut url = String::new();
+    // Token tanpa flag pertama, dipakai hanya kalau tidak ada URL berskema.
+    let mut candidate: Option<String> = None;
     let mut headers = BTreeMap::new();
     let mut data: Option<String> = None;
     let mut basic: Option<(String, String)> = None;
     let mut bearer: Option<String> = None;
 
     let mut i = 0;
-    // Token pertama biasanya kata "curl" itu sendiri; bukan URL.
-    if tokens.first().map(String::as_str) == Some("curl") {
+    // Token pertama biasanya kata "curl" itu sendiri; bukan URL. Perintah lain ditolak
+    // daripada menghasilkan request dengan host salah.
+    let first = tokens.first().map(String::as_str).unwrap_or("");
+    if first.to_ascii_lowercase().starts_with("curl") {
         i = 1;
+    } else if !first.is_empty() && !is_http_url(first) {
+        return Err(format!(
+            "curl: perintah harus diawali \"curl\" (dapat \"{first}\")"
+        ));
     }
     while i < tokens.len() {
         let t = tokens[i].as_str();
@@ -627,13 +646,31 @@ pub fn from_curl(input: &str, name: &str) -> Result<Request, String> {
                 let (u, p) = cred.split_once(':').unwrap_or((cred.as_str(), ""));
                 basic = Some((u.to_string(), p.to_string()));
             }
-            _ if !t.starts_with('-') && url.is_empty() => url = t.to_string(),
+            // Token pertama tanpa flag belum tentu URL (`wget`, `--compressed` hilang, dsb),
+            // jadi utamakan yang berskema; kandidat lain disimpan sebagai cadangan.
+            _ if !t.starts_with('-') => {
+                if url.is_empty() && looks_like_url(t) {
+                    url = t.to_string();
+                } else if candidate.is_none() {
+                    candidate = Some(t.to_string());
+                }
+            }
             _ => {}
         }
         i += 1;
     }
     if url.is_empty() {
-        return Err("curl: tidak menemukan URL".into());
+        if let Some(c) = &candidate {
+            if looks_like_url(c) {
+                url = c.clone();
+            }
+        }
+    }
+    if url.is_empty() {
+        return Err(candidate.map_or_else(
+            || "curl: tidak menemukan URL".to_string(),
+            |c| format!("curl: URL harus diawali http:// atau https:// (dapat \"{c}\")"),
+        ));
     }
 
     let body = data.map(|d| {
@@ -1182,5 +1219,41 @@ mod tests {
         assert_eq!(files[0].0, "create-user.yaml");
         let back = crate::yaml::request_from_yaml(&files[0].1).unwrap();
         assert_eq!(back.name, "Create User");
+    }
+}
+
+#[cfg(test)]
+mod curl_tests {
+    use super::*;
+
+    #[test]
+    fn curl_flags_map_to_request() {
+        let req = from_curl(
+            "curl -X POST 'https://api.test/x?a=1' -H 'Content-Type: application/json' -d '{\"a\":1}'",
+            "x",
+        )
+        .unwrap();
+        assert_eq!(req.method, Method::Post);
+        assert_eq!(req.url, "https://api.test/x?a=1");
+        assert!(matches!(req.body, Some(Body::Json { .. })));
+        assert_eq!(
+            req.headers.get("Content-Type").map(String::as_str),
+            Some("application/json")
+        );
+    }
+
+    #[test]
+    fn curl_rejects_non_curl_command() {
+        let err = from_curl("wget http://x", "x").unwrap_err();
+        assert!(err.contains("curl"), "{err}");
+    }
+
+    #[test]
+    fn curl_bearer_and_basic_become_auth() {
+        let bearer =
+            from_curl("curl https://api.test -H 'Authorization: Bearer t0k'", "b").unwrap();
+        assert!(matches!(bearer.auth, Some(Auth::Bearer { ref token }) if token == "t0k"));
+        let basic = from_curl("curl -u user:pass https://api.test", "b").unwrap();
+        assert!(matches!(basic.auth, Some(Auth::Basic { ref username, .. }) if username == "user"));
     }
 }

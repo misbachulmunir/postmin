@@ -4,6 +4,7 @@
 //! HTTP is a leak no matter who asked. The real values are only ever used inside
 //! `/proxy/send`, on the way out to the target.
 
+use crate::auth::Auth;
 use crate::AppState;
 use axum::{extract::State, response::IntoResponse, response::Response, Json};
 use postmin_core::{Request as CoreRequest, Var};
@@ -19,20 +20,40 @@ pub struct RenderBody {
     /// Load secret values from this workspace's environment before resolving.
     #[serde(default)]
     pub workspace_id: Option<i64>,
+    /// Environment aktif; tanpa id, environment pertama workspace.
+    #[serde(default)]
+    pub environment_id: Option<i64>,
 }
 
-pub async fn render(State(state): State<AppState>, Json(body): Json<RenderBody>) -> Response {
+pub async fn render(
+    State(state): State<AppState>,
+    auth: Option<Auth>,
+    Json(body): Json<RenderBody>,
+) -> Response {
     let mut vars = body.vars;
     // Secret values are absent from the client payload by design; fetch them here.
+    // `workspace_id` berasal dari klien: cek keanggotaan dulu, karena meresolve secret
+    // (walau ter-mask) tetap tidak boleh dilakukan untuk workspace orang lain.
     if let Some(ws) = body.workspace_id {
-        let env_id: Option<i64> = sqlx::query_scalar(
-            "SELECT id FROM environments WHERE workspace_id = ? ORDER BY id LIMIT 1",
-        )
-        .bind(ws)
-        .fetch_optional(&state.db)
-        .await
-        .ok()
-        .flatten();
+        match auth.as_ref() {
+            Some(a) => {
+                if let Err(r) = crate::routes_data::require_read(&state.db, a.0.user_id, ws).await {
+                    return *r;
+                }
+            }
+            None => {
+                return (
+                    axum::http::StatusCode::UNAUTHORIZED,
+                    Json(json!({
+                        "error": "unauthorized",
+                        "message": "login diperlukan untuk membaca environment"
+                    })),
+                )
+                    .into_response()
+            }
+        }
+        let env_id =
+            crate::routes_data::environment_scope(&state.db, ws, body.environment_id).await;
         if let Some(env_id) = env_id {
             if let Ok(secrets) =
                 crate::routes_share::load_secrets(&state.db, &state.secrets, env_id).await

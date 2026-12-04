@@ -56,6 +56,10 @@ pub struct SendRequest {
     /// Workspace to record history in; omitted = no history (e.g. unsaved request).
     #[serde(default)]
     pub workspace_id: Option<i64>,
+    /// Environment aktif: sumber nilai secret. Tanpa id, server memakai environment
+    /// pertama workspace (perilaku lama).
+    #[serde(default)]
+    pub environment_id: Option<i64>,
     #[serde(default)]
     pub request_name: String,
     /// Auth is applied server-side so the derived header (and any secret in it) never
@@ -96,6 +100,20 @@ fn err(status: StatusCode, error: &'static str, message: impl Into<String>) -> R
         }),
     )
         .into_response()
+}
+
+/// Header HTTP hanya boleh ASCII; nama cookie bisa berisi byte UTF-8 dari upstream. Encode
+/// non-ASCII (dan `%`) supaya nilainya tetap utuh saat di-decode klien.
+fn percent_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        match b {
+            b'%' => out.push_str("%25"),
+            0x20..=0x7e => out.push(b as char),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
 }
 
 fn client_key(addr: &SocketAddr, headers: &HeaderMap) -> String {
@@ -142,19 +160,31 @@ pub async fn send(
         return err(StatusCode::BAD_REQUEST, "bad_url", "url too long");
     }
 
+    // Sesi opsional: request tanpa workspace tetap boleh dikirim (tamu), tapi data
+    // workspace (secret, history) hanya untuk anggotanya.
+    let user_id = auth.as_ref().map(|a| a.0.user_id);
+
     // Secret values never travel through the browser: the client sends `secret: true`
     // with an empty value, and we decrypt the real one from `secret_vars`.
+    //
+    // `workspace_id` datang dari klien, jadi WAJIB dicek keanggotaannya sebelum secret
+    // dibaca. Tanpa cek itu, pengguna mana pun bisa memakai workspace orang lain untuk
+    // mengirim tokennya ke server sendiri.
     let mut vars = req.vars.clone();
     if vars.values().any(|v| v.secret && v.value.is_empty()) {
         if let Some(ws) = req.workspace_id {
-            let env_id: Option<i64> = sqlx::query_scalar(
-                "SELECT id FROM environments WHERE workspace_id = ? ORDER BY id LIMIT 1",
-            )
-            .bind(ws)
-            .fetch_optional(&state.db)
-            .await
-            .ok()
-            .flatten();
+            let Some(uid) = user_id else {
+                return err(
+                    StatusCode::UNAUTHORIZED,
+                    "unauthorized",
+                    "login diperlukan untuk memakai workspace",
+                );
+            };
+            if let Err(r) = crate::routes_data::require_read(&state.db, uid, ws).await {
+                return *r;
+            }
+            let env_id =
+                crate::routes_data::environment_scope(&state.db, ws, req.environment_id).await;
             if let Some(env_id) = env_id {
                 if let Ok(secrets) =
                     crate::routes_share::load_secrets(&state.db, &state.secrets, env_id).await
@@ -278,9 +308,10 @@ pub async fn send(
         std::future::ready((!stop).then(|| chunk.map_err(|e| std::io::Error::other(e.to_string()))))
     });
 
-    // History is best-effort: a logging failure must never break the response.
-    if let Some(ws) = req.workspace_id {
-        let user_id = auth.map(|a| a.0.user_id);
+    // History is best-effort: a logging failure must never break the response. Endpoint ini
+    // juga menerima request tamu (tanpa user), jadi hanya dicatat kalau ada pemilik sah:
+    // tanpa owner_id, baris history akan tidak bisa dihapus oleh siapa pun.
+    if let (Some(ws), Some(user_id)) = (req.workspace_id, user_id) {
         let method_s = method.clone();
         let url = postmin_core::mask_url(&rendered.url);
         let name = req.request_name.clone();
@@ -310,14 +341,34 @@ pub async fn send(
     let mut out = Response::new(Body::from_stream(stream));
     *out.status_mut() = status;
     let h = out.headers_mut();
+    // `Set-Cookie` tidak diteruskan mentah: origin kita sendiri bisa jadi ikut menanam cookie
+    // upstream dan menimpa `postmin_session` (cookie poisoning). Nilainya diekspos sebagai
+    // `x-postmin-set-cookie` (JSON array, percent-encoded agar ASCII) untuk tab Cookies.
+    let cookies: Vec<String> = upstream
+        .get_all(header::SET_COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .map(percent_encode)
+        .collect();
     for (k, v) in upstream.iter() {
         if matches!(
             k.as_str(),
-            "content-length" | "transfer-encoding" | "connection" | "content-encoding"
+            "content-length"
+                | "transfer-encoding"
+                | "connection"
+                | "content-encoding"
+                | "set-cookie"
         ) {
             continue;
         }
-        h.insert(k.clone(), v.clone());
+        // `append`: header boleh berulang (`www-authenticate`, `link`); `insert` membuang
+        // semua kecuali yang terakhir.
+        h.append(k.clone(), v.clone());
+    }
+    if !cookies.is_empty() {
+        if let Ok(v) = HeaderValue::from_str(&serde_json::to_string(&cookies).unwrap_or_default()) {
+            h.insert("x-postmin-set-cookie", v);
+        }
     }
     let meta = serde_json::json!({
         "status": status.as_u16(),

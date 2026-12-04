@@ -41,6 +41,7 @@
 		ontransfer,
 		onrun,
 		onhistory,
+		onsettings,
 		onclose,
 		width = 288
 	}: {
@@ -49,6 +50,7 @@
 		ontransfer: () => void;
 		onrun: () => void;
 		onhistory: () => void;
+		onsettings: () => void;
 		/** Tutup drawer di layar kecil. */
 		onclose?: () => void;
 		/** Lebar dalam px; pemilik halaman yang mengatur lewat splitter. */
@@ -310,8 +312,8 @@
 					title={theme === 'dark' ? 'Pakai tema terang' : 'Pakai tema gelap'}
 					aria-label={theme === 'dark' ? 'Tema terang' : 'Tema gelap'}
 					onclick={toggleTheme}
-				>
-					{#if theme === 'dark'}
+					>
+						{#if theme === 'dark'}
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="size-3.5" aria-hidden="true">
 							<circle cx="12" cy="12" r="4" />
 							<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
@@ -321,6 +323,17 @@
 							<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
 						</svg>
 					{/if}
+				</button>
+				<button
+					class="icon-btn"
+					title="Timeout, redirect, TLS, dan pintasan"
+					aria-label="Setelan"
+					onclick={onsettings}
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<circle cx="12" cy="12" r="3" />
+						<path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+					</svg>
 				</button>
 				{#if app.user}
 					<button
@@ -536,6 +549,31 @@
 				{curlFor}
 			/>
 			{:else if app.sidebar === 'history'}
+				<div class="flex flex-none flex-wrap items-center gap-2 border-b border-edge bg-panel/30 px-3 py-1.5">
+					<span class="caption min-w-0 flex-1 uppercase">Riwayat</span>
+					<button
+						class="btn min-w-0 px-2"
+						aria-label="Hapus history"
+						disabled={history.length === 0}
+						onclick={() =>
+							(pending = {
+								title: 'Hapus history',
+								message: `Semua ${history.length} entri riwayat workspace ini akan dihapus.`,
+								detail: 'Koleksi, request, dan environment tidak terpengaruh.',
+								confirmLabel: 'Hapus history',
+								run: async () => {
+									if (!app.wsId) return;
+									await dataApi.clearHistory(app.wsId);
+									await refreshHistory();
+								}
+							})}
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+						</svg>
+						<span class="truncate">Bersihkan</span>
+					</button>
+				</div>
 				<div class="min-h-0 flex-1 overflow-y-auto py-1.5 pb-12">
 					{#if loadingHistory}
 						<div class="flex items-center gap-2 px-3 py-2 text-[11px] text-dim">

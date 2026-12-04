@@ -136,6 +136,10 @@ export interface Result {
 		unset?: string[];
 		logs?: ScriptLog[];
 	} | null;
+	/** `Set-Cookie` dari upstream. Backend tidak meneruskannya sebagai header asli (bisa
+	 * menimpa cookie sesi Postmin), jadi dikirim sebagai JSON array di
+	 * `x-postmin-set-cookie` dan di-decode di sini. */
+	cookies?: string[];
 }
 
 // ---------- Fase 5: scripting & runner ----------

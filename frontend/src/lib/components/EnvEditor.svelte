@@ -1,9 +1,20 @@
 <script lang="ts">
-	import { app, activeEnv, saveEnvironment } from '#lib/state.svelte';
+	import {
+		app,
+		activeEnv,
+		saveEnvironment,
+		createEnvironment,
+		renameEnvironment,
+		duplicateEnvironment,
+		deleteEnvironment
+	} from '#lib/state.svelte';
 	import { demoEnvironment } from '#lib/api';
+	import PromptDialog from './PromptDialog.svelte';
+	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	const env = $derived(activeEnv());
 	const pairs = $derived(Object.entries(env.vars));
+	let dialog = $state<'new' | 'rename' | 'delete' | null>(null);
 
 	// Ditulis sebagai string supaya `{{...}}` tidak dibaca Svelte sebagai ekspresi.
 	const HINT = 'Variabel dinamis: {{$uuid}} {{$timestamp}} {{$randomInt}} {{$isoTimestamp}}';
@@ -57,6 +68,43 @@
 		</button>
 	</div>
 
+	<div class="flex flex-wrap items-center gap-1 border-b border-edge px-3 py-1.5">
+		<button class="btn min-w-0 px-2" aria-label="Environment baru" onclick={() => (dialog = 'new')}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+				<rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 8v8M8 12h8" />
+			</svg>
+			<span class="truncate">Baru</span>
+		</button>
+		<button
+			class="btn min-w-0 px-2"
+			aria-label="Ganti nama environment"
+			disabled={!env.id}
+			onclick={() => (dialog = 'rename')}
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+				<path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+			</svg>
+			<span class="truncate">Ubah</span>
+		</button>
+		<button class="btn min-w-0 px-2" aria-label="Duplikat environment" onclick={duplicateEnvironment}>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+				<rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+			</svg>
+			<span class="truncate">Duplikat</span>
+		</button>
+		<button
+			class="btn min-w-0 px-2"
+			aria-label="Hapus environment"
+			disabled={!env.id}
+			onclick={() => (dialog = 'delete')}
+		>
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+				<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+			</svg>
+			<span class="truncate">Hapus</span>
+		</button>
+	</div>
+
 	<div class="min-h-0 flex-1 overflow-auto p-3 pb-12">
 		{#if pairs.length === 0}
 			<p class="text-xs text-dim">
@@ -101,5 +149,48 @@
 			{/each}
 		{/if}
 		<p class="mt-3 text-[11px] text-dim">{HINT}</p>
+		{#if env.id}
+			<p class="mt-1 text-[11px] text-dim">
+				Nilai secret tidak pernah dikirim ke browser. Setelah disimpan, kolomnya tampil kosong dan
+				menyimpan ulang mempertahankan nilai lama.
+			</p>
+		{/if}
 	</div>
 </div>
+
+{#if dialog === 'new'}
+	<PromptDialog
+		title="Environment baru"
+		label="Nama environment"
+		placeholder="Staging"
+		onsubmit={(v) => {
+			dialog = null;
+			createEnvironment(v);
+		}}
+		oncancel={() => (dialog = null)}
+	/>
+{:else if dialog === 'rename'}
+	<PromptDialog
+		title="Ganti nama environment"
+		label="Nama environment"
+		initial={env.name}
+		submitLabel="Simpan"
+		onsubmit={(v) => {
+			dialog = null;
+			renameEnvironment(v);
+		}}
+		oncancel={() => (dialog = null)}
+	/>
+{:else if dialog === 'delete'}
+	<ConfirmDialog
+		title="Hapus environment"
+		message={`Environment "${env.name}" beserta seluruh variabel dan secret-nya akan dihapus.`}
+		detail="Tindakan ini tidak bisa dibatalkan."
+		confirmLabel="Hapus"
+		onconfirm={() => {
+			dialog = null;
+			deleteEnvironment();
+		}}
+		oncancel={() => (dialog = null)}
+	/>
+{/if}

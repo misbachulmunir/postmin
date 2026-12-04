@@ -5,6 +5,7 @@
 //! buffering 50 MB. Instead the client posts the body it already received. Nothing is
 //! trusted: the script gets only the object handed to it, and the sandbox has no network.
 
+use crate::auth::Auth;
 use crate::AppState;
 use axum::{extract::State, response::IntoResponse, response::Response, Json};
 use postmin_core::script::{Host, LogLine, TestResult};
@@ -37,6 +38,9 @@ pub struct RunScript {
     /// Load this workspace's environment secrets into the script's variable scope.
     #[serde(default)]
     pub workspace_id: Option<i64>,
+    /// Environment aktif; tanpa id, environment pertama workspace.
+    #[serde(default)]
+    pub environment_id: Option<i64>,
 }
 
 #[derive(Serialize)]
@@ -48,7 +52,11 @@ struct RunResult {
     error: Option<String>,
 }
 
-pub async fn run_script(State(state): State<AppState>, Json(body): Json<RunScript>) -> Response {
+pub async fn run_script(
+    State(state): State<AppState>,
+    auth: Auth,
+    Json(body): Json<RunScript>,
+) -> Response {
     if body.script.trim().is_empty() {
         return Json(json!({
             "tests": [], "logs": [], "set": {}, "unset": [], "error": null
@@ -69,15 +77,15 @@ pub async fn run_script(State(state): State<AppState>, Json(body): Json<RunScrip
     let mut vars = body.vars;
     // Secrets are absent from the browser payload by design; the script may reference
     // them and must not see them leak back out (only names are returned).
+    //
+    // `workspace_id` dikirim klien, jadi keanggotaan wajib dicek: tanpa itu siapa pun
+    // bisa menjalankan skrip dengan secret workspace lain di scope-nya.
     if let Some(ws) = body.workspace_id {
-        let env_id: Option<i64> = sqlx::query_scalar(
-            "SELECT id FROM environments WHERE workspace_id = ? ORDER BY id LIMIT 1",
-        )
-        .bind(ws)
-        .fetch_optional(&state.db)
-        .await
-        .ok()
-        .flatten();
+        if let Err(r) = crate::routes_data::require_read(&state.db, auth.0.user_id, ws).await {
+            return *r;
+        }
+        let env_id =
+            crate::routes_data::environment_scope(&state.db, ws, body.environment_id).await;
         if let Some(env_id) = env_id {
             if let Ok(secrets) =
                 crate::routes_share::load_secrets(&state.db, &state.secrets, env_id).await

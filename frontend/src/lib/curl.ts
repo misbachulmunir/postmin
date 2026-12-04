@@ -1,5 +1,5 @@
 import { buildBody } from './api';
-import type { Auth, ReqDef, Var } from './types';
+import type { Auth, MultipartField, ReqDef, Var } from './types';
 
 /** Satu-satunya tempat aturan quoting shell, supaya hasil copy-paste selalu aman. */
 function sh(s: string): string {
@@ -7,7 +7,7 @@ function sh(s: string): string {
 }
 
 /** Ganti `{{var}}` dengan nilai environment. Placeholder yang tidak ada dibiarkan apa adanya. */
-function resolveVars(text: string, vars: Record<string, Var>): string {
+export function resolveVars(text: string, vars: Record<string, Var>): string {
 	return text.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (all, name: string) => vars[name.trim()]?.value ?? all);
 }
 
@@ -41,12 +41,22 @@ function authHeader(auth: Auth): [string, string] | null {
 	}
 }
 
+export interface EffectiveRequest {
+	url: string;
+	method: string;
+	headers: [string, string][];
+	/** Body yang sudah di-resolve; `null` = tidak ada. */
+	body: string | null;
+	/** Multipart, di-resolve per field teks (file dilewati: nilainya tidak ada di browser). */
+	multipart: MultipartField[] | null;
+}
+
 /**
- * cURL yang benar-benar mengirim hal yang sama: variabel sudah diganti, header warisan
- * digabung (request menang per nama), auth efektif menjadi header, dan body memakai
- * bentuk yang sama dengan yang dikirim proxy.
+ * Request yang benar-benar akan dikirim: variabel sudah diganti, header warisan digabung
+ * (request menang per nama), auth efektif menjadi header, dan body memakai bentuk yang
+ * sama dengan yang dikirim proxy. Dipakai toCurl dan generator snippet lain.
  */
-export function toCurl(r: ReqDef, vars: Record<string, Var>, defaults?: CurlDefaults): string {
+export function toEffective(r: ReqDef, vars: Record<string, Var>, defaults?: CurlDefaults): EffectiveRequest {
 	let url = resolveVars(r.url, vars);
 	const auth = defaults ? effectiveAuth(r, defaults.auth) : r.auth;
 
@@ -86,21 +96,41 @@ export function toCurl(r: ReqDef, vars: Record<string, Var>, defaults?: CurlDefa
 		push(resolveVars(name, vars), resolveVars(value, vars));
 	}
 
-	const args: string[] = [`curl ${sh(url)}`];
 	const body = buildBody(r);
-	if (body !== null && r.method !== 'GET' && r.method !== 'HEAD') {
-		const hasType = headerLines.some(([n]) => n.toLowerCase() === 'content-type');
-		if (!hasType) {
-			const guess =
-				r.body.type === 'json' ? 'application/json' : 'application/x-www-form-urlencoded';
-			headerLines.push(['Content-Type', guess]);
-		}
-		args.push(`-X ${r.method}`);
-		args.push(`--data ${sh(resolveVars(body, vars))}`);
-	} else if (r.method !== 'GET' && r.method !== 'HEAD') {
-		args.push(`-X ${r.method}`);
+	if (body !== null && !headerLines.some(([n]) => n.toLowerCase() === 'content-type')) {
+		const guess = r.body.type === 'json' ? 'application/json' : 'application/x-www-form-urlencoded';
+		headerLines.push(['Content-Type', guess]);
 	}
 
-	for (const [name, value] of headerLines) args.push(`-H ${sh(`${name}: ${value}`)}`);
+	const multipart =
+		r.body.type === 'multipart'
+			? (r.body.multipart ?? []).map((f) => ({
+					...f,
+					value: f.value === undefined ? undefined : resolveVars(f.value, vars)
+				}))
+			: null;
+	if (multipart && !headerLines.some(([n]) => n.toLowerCase() === 'content-type')) {
+		headerLines.push(['Content-Type', 'multipart/form-data']);
+	}
+
+	return { url, method: r.method, headers: headerLines, body: body !== null ? resolveVars(body, vars) : null, multipart };
+}
+
+/** cURL yang mengirim hal yang sama dengan yang dikirim proxy. */
+export function toCurl(r: ReqDef, vars: Record<string, Var>, defaults?: CurlDefaults): string {
+	const eff = toEffective(r, vars, defaults);
+	const args: string[] = [`curl ${sh(eff.url)}`];
+	if (eff.method !== 'GET') args.push(`-X ${eff.method}`);
+	if (eff.body !== null) args.push(`--data ${sh(eff.body)}`);
+	if (eff.multipart) {
+		for (const f of eff.multipart) {
+			args.push(
+				f.file
+					? `-F ${sh(`${f.name}=@${f.file.file_name}`)}`
+					: `-F ${sh(`${f.name}=${f.value ?? ''}`)}`
+			);
+		}
+	}
+	for (const [name, value] of eff.headers) args.push(`-H ${sh(`${name}: ${value}`)}`);
 	return args.join(' \\\n  ');
 }

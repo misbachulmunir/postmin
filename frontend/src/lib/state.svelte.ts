@@ -128,6 +128,18 @@ export function addRequest() {
 }
 
 /**
+ * Tambahkan request hasil impor (mis. tempel cURL) ke root koleksi, lalu buka tabnya.
+ * Tanpa ini, tab hasil impor tidak ada di koleksi dan `persist` tidak akan menyimpannya.
+ */
+export function importRequest(r: ReqDef) {
+	const fresh: ReqDef = { ...r, id: uid() };
+	app.collection.requests = [...app.collection.requests, fresh];
+	app.dirty = true;
+	openRequest(fresh);
+	return fresh;
+}
+
+/**
  * Duplikat satu request tepat setelah aslinya, di folder yang sama. Nama diberi akhiran
  * angka unik supaya tree tetap mudah dibedakan, dan tab duplikat langsung dibuka.
  * Pemanggil yang menyimpan (tombol tree menyimpan langsung).
@@ -541,6 +553,67 @@ export async function saveEnvironment() {
 	if (!app.wsId) return;
 	try {
 		await dataApi.saveEnvironment(app.wsId, activeEnv());
+		app.error = null;
+	} catch (e) {
+		app.error = e instanceof Error ? e.message : String(e);
+	}
+}
+
+/** Muat ulang daftar environment dan pilih yang namanya cocok. */
+async function reloadEnvironments(selectName?: string) {
+	if (!app.wsId) return;
+	const { environments } = await dataApi.environments(app.wsId);
+	app.environments = environments.length ? environments : [demoEnvironment()];
+	const idx = selectName ? app.environments.findIndex((e) => e.name === selectName) : 0;
+	app.envIndex = idx >= 0 ? idx : 0;
+}
+
+export async function createEnvironment(name: string) {
+	if (!app.wsId) return;
+	try {
+		await dataApi.saveEnvironment(app.wsId, { name, vars: {} });
+		await reloadEnvironments(name);
+		app.error = null;
+	} catch (e) {
+		app.error = e instanceof Error ? e.message : String(e);
+	}
+}
+
+export async function renameEnvironment(name: string) {
+	const env = activeEnv();
+	if (!app.wsId || !env.id) return;
+	try {
+		await dataApi.renameEnvironment(app.wsId, env.id, name);
+		await reloadEnvironments(name);
+		app.error = null;
+	} catch (e) {
+		app.error = e instanceof Error ? e.message : String(e);
+	}
+}
+
+/**
+ * Duplikat: nilai non-secret ikut, nilai secret tidak (browser memang tidak pernah
+ * memegangnya). Secret harus diisi ulang di environment baru.
+ */
+export async function duplicateEnvironment() {
+	const env = activeEnv();
+	if (!app.wsId) return;
+	const name = `${env.name} copy`.slice(0, 100);
+	try {
+		await dataApi.saveEnvironment(app.wsId, { name, vars: structuredClone(env.vars) });
+		await reloadEnvironments(name);
+		app.error = null;
+	} catch (e) {
+		app.error = e instanceof Error ? e.message : String(e);
+	}
+}
+
+export async function deleteEnvironment() {
+	const env = activeEnv();
+	if (!app.wsId || !env.id) return;
+	try {
+		await dataApi.deleteEnvironment(app.wsId, env.id);
+		await reloadEnvironments();
 		app.error = null;
 	} catch (e) {
 		app.error = e instanceof Error ? e.message : String(e);

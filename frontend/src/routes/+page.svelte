@@ -28,12 +28,18 @@
 	import RunnerDialog from '#lib/components/RunnerDialog.svelte';
 	import VersionHistory from '#lib/components/VersionHistory.svelte';
 	import VarInput from '#lib/components/VarInput.svelte';
+	import CodeSnippet from '#lib/components/CodeSnippet.svelte';
+	import ImportCurl from '#lib/components/ImportCurl.svelte';
+	import SettingsDialog from '#lib/components/SettingsDialog.svelte';
 
 	let ready = $state(false);
 	let sharing = $state(false);
 	let transfer = $state(false);
 	let running = $state(false);
 	let history = $state(false);
+	let codeOpen = $state(false);
+	let importOpen = $state(false);
+	let settingsOpen = $state(false);
 	let editorTab = $state<'params' | 'headers' | 'auth' | 'body' | 'scripts'>('params');
 
 	// Sidebar width is a preference, not state: keep it across reloads, clamped so the
@@ -155,6 +161,17 @@
 		queryDraft ?? queryPairs.map(([k, v]) => [k, v])
 	);
 
+	// Draft terikat ke tab yang sedang diedit: tanpa reset, baris dari tab sebelumnya
+	// terbawa ke tab lain karena `queryDraft` tidak ikut berganti.
+	let draftTabId = $state<string | null>(null);
+	$effect(() => {
+		const id = tab?.id ?? null;
+		if (id !== draftTabId) {
+			draftTabId = id;
+			queryDraft = null;
+		}
+	});
+
 	/** URL dari baris; baris tanpa key diabaikan, nilai kosong tetap ditulis sebagai `key=`. */
 	function renderUrl(rows: [string, string][]) {
 		if (!tab) return;
@@ -187,6 +204,12 @@
 		queryDraft = rows;
 		renderUrl(rows);
 	}
+	/** Kosongkan kolom Params sekaligus; query string di URL ikut dibersihkan. */
+	function clearQuery() {
+		if (!tab) return;
+		queryDraft = [];
+		renderUrl([]);
+	}
 
 	async function send() {
 		if (!tab || app.sending[tab.id]) return;
@@ -201,7 +224,7 @@
 				auth: inherited.auth.auth,
 				headers_enabled: true,
 				auth_enabled: true
-			});
+			}, activeEnv().id);
 			app.results[tab.id] = r;
 			// Variables a pre-request script set become real environment values, immediately
 			// usable by the next request in this session. Secret values never come back from
@@ -236,7 +259,8 @@
 				body: r.body,
 				ms: r.total_ms,
 				vars: activeEnv().vars,
-				workspace_id: app.wsId ?? undefined
+				workspace_id: app.wsId ?? undefined,
+				environment_id: activeEnv().id
 			});
 			// A test script may also set variables for the next request.
 			const env = activeEnv();
@@ -273,6 +297,12 @@
 	}
 	function removeHeader(i: number) {
 		if (tab) tab.headers = tab.headers.filter((_: [string, string], idx: number) => idx !== i);
+	}
+	/** Kosongkan header tambahan request ini; header warisan tetap dan diatur checkbox-nya. */
+	function clearHeaders() {
+		if (!tab) return;
+		tab.headers = [];
+		persist(tab);
 	}
 	/** Checkbox header warisan: menulis ke `disabled_headers`, bukan menghapus dari induk. */
 	function toggleInheritedHeader(name: string, on: boolean) {
@@ -357,6 +387,7 @@
 				ontransfer={() => (transfer = true)}
 				onrun={() => (running = true)}
 				onhistory={() => (history = true)}
+				onsettings={() => (settingsOpen = true)}
 				onclose={() => (drawer = false)}
 				width={sidebarWidth}
 			/>
@@ -398,6 +429,23 @@
 		{/if}
 		{#if history}
 			<VersionHistory onclose={() => (history = false)} />
+		{/if}
+		{#if codeOpen && tab}
+			<CodeSnippet
+				request={tab}
+				defaults={{
+					headers: inheritedOn.map((h) => ({ name: h.name, value: h.value })),
+					auth: inherited.auth.auth,
+					disabled: tab.disabled_headers
+				}}
+				onclose={() => (codeOpen = false)}
+			/>
+		{/if}
+		{#if importOpen}
+			<ImportCurl onclose={() => (importOpen = false)} />
+		{/if}
+		{#if settingsOpen}
+			<SettingsDialog onclose={() => (settingsOpen = false)} />
 		{/if}
 
 		<main class="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -473,6 +521,17 @@
 						<path d="M12 5v14M5 12h14" />
 					</svg>
 				</button>
+				<button
+					class="icon-btn my-auto ml-1 flex-none"
+					onclick={() => (importOpen = true)}
+					aria-label="Impor perintah terminal"
+					title="Import dari cURL yang ditempel"
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+						<path d="m7 10 5 5 5-5M12 15V3" />
+					</svg>
+				</button>
 				{#if app.tabs.length > 1}
 						<button
 							class="ml-auto flex items-center gap-1.5 flex-none px-3 text-[11px] text-dim transition-colors hover:text-ink"
@@ -532,6 +591,16 @@
 							</svg>
 							Send
 						{/if}
+					</button>
+					<button
+						class="btn min-w-0 px-2 py-2"
+						onclick={() => (codeOpen = true)}
+						aria-label="Kode request"
+						title="Lihat kode request (cURL, fetch, Python, …)"
+					>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 flex-none" aria-hidden="true">
+							<path d="m8 6-6 6 6 6M16 6l6 6-6 6" />
+						</svg>
 					</button>
 				</div>
 
@@ -634,6 +703,19 @@
 						</svg>
 						<span class="truncate">Param</span>
 					</button>
+					{#if paramRows.length}
+						<button
+							class="btn mt-1.5 ml-1.5 flex items-center gap-1"
+							onclick={clearQuery}
+							aria-label="Hapus semua parameter"
+							title="Kosongkan seluruh baris parameter"
+						>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+								<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+							</svg>
+							<span class="truncate">Kosongkan</span>
+						</button>
+					{/if}
 								{#if urlVars.length}
 									<p class="mt-2 ml-6 text-[11px] text-dim">
 										Variabel di URL: <span class="font-mono text-ink/80">{urlVars.join(', ')}</span>
@@ -723,6 +805,19 @@
 									</svg>
 									<span class="truncate">Header</span>
 								</button>
+								{#if tab.headers.length}
+									<button
+										class="btn mt-1.5 ml-1.5 flex items-center gap-1"
+										onclick={clearHeaders}
+										aria-label="Hapus semua header"
+										title="Kosongkan seluruh header tambahan request ini"
+									>
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+											<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+										</svg>
+										<span class="truncate">Kosongkan</span>
+									</button>
+								{/if}
 							</div>
 						{:else if editorTab === 'auth'}
 							<div class="flex min-h-0 flex-col">

@@ -6,6 +6,7 @@ pub mod db;
 pub mod rate;
 pub mod render;
 pub mod routes_auth;
+pub mod routes_curl;
 pub mod routes_data;
 pub mod routes_run;
 pub mod routes_script;
@@ -17,7 +18,7 @@ use axum::{
     http::{HeaderValue, StatusCode},
     middleware::{self, Next},
     response::Response,
-    routing::{get, post},
+    routing::{get, post, put},
     Json, Router,
 };
 use std::sync::Arc;
@@ -176,7 +177,15 @@ pub fn app(state: AppState) -> Router {
             "/workspaces/{id}/environments",
             get(routes_data::list_environments).post(routes_data::upsert_environment),
         )
-        .route("/workspaces/{id}/history", get(routes_data::list_history))
+        .route(
+            "/workspaces/{id}/environments/{env_id}",
+            put(routes_data::rename_environment).delete(routes_data::delete_environment),
+        )
+        .route(
+            "/workspaces/{id}/history",
+            get(routes_data::list_history).delete(routes_data::clear_history),
+        )
+        .route("/curl/parse", post(routes_curl::parse_curl))
         .route("/workspaces/{id}/members", get(routes_share::list_members))
         .route(
             "/workspaces/{id}/invites",
@@ -288,7 +297,18 @@ async fn openapi() -> Json<serde_json::Value> {
                 "get": { "summary": "List environments" },
                 "post": { "summary": "Create or replace environment" }
             },
-            "/api/workspaces/{id}/history": { "get": { "summary": "Recent request history" } }
+            "/api/workspaces/{id}/environments/{env_id}": {
+                "put": { "summary": "Rename environment" },
+                "delete": { "summary": "Delete environment and its secrets" }
+            },
+            "/api/workspaces/{id}/history": {
+                "get": { "summary": "Recent request history" },
+                "delete": { "summary": "Clear request history" }
+            },
+            "/api/curl/parse": { "post": { "summary": "Parse a pasted cURL command" } },
+            "/api/script/run": { "post": { "summary": "Run a post-response test script" } },
+            "/api/collections/{id}/run": { "post": { "summary": "Run collection (runner)" } },
+            "/api/public/{token}": { "get": { "summary": "Public collection snapshot" } }
         }
     }))
 }

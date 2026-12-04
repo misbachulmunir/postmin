@@ -648,13 +648,24 @@ pub async fn save_secrets(
     vars: &BTreeMap<String, Var>,
 ) -> Result<(), sqlx::Error> {
     let mut tx = db.begin().await?;
+    // Browser hanya menerima nama secret, bukan nilainya. Jadi nilai kosong pada variabel
+    // yang sudah ada berarti "jangan ganti", bukan "kosongkan": tanpa ini, setiap simpan
+    // environment menimpa token asli dengan enkripsi string kosong.
+    let existing: Vec<(String, String)> =
+        sqlx::query_as("SELECT name, ciphertext FROM secret_vars WHERE environment_id = ?")
+            .bind(environment_id)
+            .fetch_all(&mut *tx)
+            .await?;
     sqlx::query("DELETE FROM secret_vars WHERE environment_id = ?")
         .bind(environment_id)
         .execute(&mut *tx)
         .await?;
     for (name, v) in vars {
         if v.secret {
-            let ct = key.encrypt(&v.value);
+            let ct = match existing.iter().find(|(n, _)| n == name) {
+                Some((_, old)) if v.value.is_empty() => old.clone(),
+                _ => key.encrypt(&v.value),
+            };
             sqlx::query(
                 "INSERT INTO secret_vars (environment_id, name, ciphertext) VALUES (?, ?, ?)",
             )
@@ -703,4 +714,81 @@ pub async fn load_secrets(
 /// Terima body JSON sebagai bytes, berguna untuk import besar tanpa double-parse.
 pub async fn _raw(body: Bytes) -> Bytes {
     body
+}
+
+#[cfg(test)]
+mod secret_tests {
+    use super::*;
+    use crate::db::Db;
+
+    async fn env(app: &Db) -> i64 {
+        let uid: i64 = sqlx::query_scalar(
+            "INSERT INTO users (email, password_hash, created_at) VALUES ('s@t.t', 'h', 0) RETURNING id",
+        )
+        .fetch_one(app)
+        .await
+        .unwrap();
+        let ws: i64 = crate::db::provision_workspace(app, uid, "p", true)
+            .await
+            .unwrap();
+        sqlx::query_scalar("SELECT id FROM environments WHERE workspace_id = ? LIMIT 1")
+            .bind(ws)
+            .fetch_one(app)
+            .await
+            .unwrap()
+    }
+
+    fn map(pairs: &[(&str, &str, bool)]) -> BTreeMap<String, Var> {
+        pairs
+            .iter()
+            .map(|(k, v, s)| {
+                (
+                    k.to_string(),
+                    Var {
+                        value: v.to_string(),
+                        secret: *s,
+                    },
+                )
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn empty_secret_keeps_stored_value() {
+        let app = crate::db::connect("sqlite::memory:").await.unwrap();
+        let key = SecretKey::from_bytes([7u8; 32]);
+        let id = env(&app).await;
+
+        save_secrets(&app, &key, id, &map(&[("token", "rahasia", true)]))
+            .await
+            .unwrap();
+        // Simpan ulang dengan nilai kosong seperti browser (secret tidak pernah dikirim balik).
+        save_secrets(&app, &key, id, &map(&[("token", "", true)]))
+            .await
+            .unwrap();
+
+        let loaded = load_secrets(&app, &key, id).await.unwrap();
+        assert_eq!(
+            loaded.get("token").map(|v| v.value.as_str()),
+            Some("rahasia")
+        );
+    }
+
+    #[tokio::test]
+    async fn dropped_secret_is_deleted_not_kept() {
+        let app = crate::db::connect("sqlite::memory:").await.unwrap();
+        let key = SecretKey::from_bytes([9u8; 32]);
+        let id = env(&app).await;
+
+        save_secrets(&app, &key, id, &map(&[("a", "1", true), ("b", "2", true)]))
+            .await
+            .unwrap();
+        save_secrets(&app, &key, id, &map(&[("a", "1", true)]))
+            .await
+            .unwrap();
+
+        let loaded = load_secrets(&app, &key, id).await.unwrap();
+        assert_eq!(loaded.len(), 1);
+        assert!(loaded.contains_key("a"));
+    }
 }

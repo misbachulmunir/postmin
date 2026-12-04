@@ -4,7 +4,7 @@
 
 	let { result, sending }: { result: Result | null; sending: boolean } = $props();
 
-	type Tab = 'json' | 'tree' | 'raw' | 'headers';
+	type Tab = 'json' | 'tree' | 'raw' | 'headers' | 'cookies';
 	// JSON terformat adalah tampilan yang paling sering dibaca; default ke situ.
 	let tab = $state<Tab>('json');
 	/** Filter hanya dipakai tab Tree; tidak ada kolom kedua, jadi satu input saja. */
@@ -69,9 +69,59 @@
 			{ id: 'json', label: 'JSON' },
 			{ id: 'tree', label: 'Tree' },
 			{ id: 'raw', label: 'Raw' },
-			{ id: 'headers', label: `Headers (${result?.headers.length ?? 0})` }
+			{ id: 'headers', label: `Headers (${result?.headers.length ?? 0})` },
+			...(result?.cookies?.length
+				? [{ id: 'cookies' as Tab, label: `Cookies (${result.cookies.length})` }]
+				: [])
 		] as { id: Tab; label: string }[]
 	);
+
+	/** Lipat baris panjang; berguna untuk body satu baris (JSON tanpa newline). */
+	let wrap = $state(true);
+
+	const ESC: Record<string, string> = {
+		'&': '&amp;',
+		'<': '&lt;',
+		'>': '&gt;',
+		'"': '&quot;',
+		"'": '&#39;'
+	};
+	const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c] ?? c);
+
+	/**
+	 * Syntax highlight sederhana: hanya string/kunci/angka/boolean/null. Teks di dalam
+	 * `<pre>` tetap identik dengan body asli (span tidak menyisipkan karakter), jadi
+	 * menyalin atau `.innerText` tetap menghasilkan JSON yang valid.
+	 */
+	function highlightJson(text: string): string {
+		const re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
+		let out = '';
+		let last = 0;
+		let m: RegExpExecArray | null;
+		while ((m = re.exec(text))) {
+			out += escapeHtml(text.slice(last, m.index));
+			if (m[1] !== undefined) {
+				const cls = m[2] ? 'text-info' : 'text-success';
+				out += `<span class="${cls}">${escapeHtml(m[1])}</span>`;
+				if (m[2]) out += `<span class="text-faint">${escapeHtml(m[2])}</span>`;
+			} else if (m[3] !== undefined) {
+				out += `<span class="text-warn">${m[3]}</span>`;
+			} else {
+				out += `<span class="text-accent">${m[4]}</span>`;
+			}
+			last = m.index + m[0].length;
+		}
+		return out + escapeHtml(text.slice(last));
+	}
+
+	/** Cookie Set-Cookie dipisah ke atribut supaya nama/nilai mudah dibaca. */
+	function parseCookie(raw: string): { name: string; value: string; attrs: string[] } {
+		const [pair, ...attrs] = raw.split(';').map((s) => s.trim());
+		const i = pair.indexOf('=');
+		return i < 0
+			? { name: pair, value: '', attrs }
+			: { name: pair.slice(0, i), value: pair.slice(i + 1), attrs };
+	}
 </script>
 
 <section class="flex h-full min-h-0 flex-col" aria-label="Response">
@@ -146,14 +196,25 @@
 					{t.label}
 				</button>
 			{/each}
-			{#if treeOk && tab === 'tree'}
-				<input
-					class="field ml-1.5 w-44 py-0.5"
-					bind:value={filter}
-					placeholder="cari key/nilai…"
-					aria-label="Cari di response"
-				/>
-			{/if}
+				{#if treeOk && tab === 'tree'}
+					<input
+						class="field ml-1.5 w-44 py-0.5"
+						bind:value={filter}
+						placeholder="cari key/nilai…"
+						aria-label="Cari di response"
+					/>
+				{/if}
+				{#if tab === 'json' || tab === 'raw'}
+					<button
+						class="btn ml-auto min-w-0 flex-none px-2 py-0.5 text-[10.5px]"
+						aria-pressed={wrap}
+						aria-label="Lipat baris"
+						title="Lipat baris panjang"
+						onclick={() => (wrap = !wrap)}
+					>
+						<span class="truncate">Lipat</span>
+					</button>
+				{/if}
 		</div>
 
 		<!-- Satu jendela: isi panel mengikuti tab yang dipilih (JSON/Tree/Raw/Headers). -->
@@ -177,10 +238,12 @@
 						{/if}
 					</div>
 				{:else if tab === 'json'}
+					<!-- Satu `pre`: isi tetap teks asli (span highlight tidak menambah karakter),
+					     jadi copy/innerText masih JSON yang valid. -->
 					<pre
-						class="flex-1 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap break-words">{pretty.ok
-							? pretty.text
-							: result.body}</pre>
+						class="flex-1 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed {wrap
+							? 'whitespace-pre-wrap break-words'
+							: 'whitespace-pre'}"><code class="font-mono">{@html pretty.ok ? highlightJson(pretty.text) : escapeHtml(result.body)}</code></pre>
 				{:else if tab === 'tree' && treeOk}
 					<div class="min-h-0 flex-1 overflow-auto" aria-label="Tree response">
 						<JsonTree text={result.body} {filter} />
@@ -192,9 +255,31 @@
 					>
 						Body {kb(result.body.length)} melebihi batas tree (8 MB). Buka tab Raw.
 					</div>
+				{:else if tab === 'cookies'}
+					<div class="flex-1 overflow-auto p-3">
+						{#if !result.cookies?.length}
+							<div class="empty"><span>Tidak ada cookie pada response ini.</span></div>
+						{:else}
+							<div class="mb-1 flex gap-3 border-b border-edge px-1 pb-1.5">
+								<span class="caption w-44 flex-none uppercase">Nama</span>
+								<span class="caption w-56 flex-none uppercase">Nilai</span>
+								<span class="caption flex-1 uppercase">Atribut</span>
+							</div>
+							{#each result.cookies as c, i (i)}
+								{@const p = parseCookie(c)}
+								<div class="flex gap-3 rounded-md border-b border-edge/40 px-1 py-1 last:border-0 hover:bg-wash/[0.03]">
+									<span class="w-44 flex-none break-all font-mono text-[11px] text-info/90">{p.name}</span>
+									<span class="w-56 flex-none break-all font-mono text-[11px] text-ink/85">{p.value}</span>
+									<span class="min-w-0 flex-1 break-all font-mono text-[10.5px] text-dim">{p.attrs.join('; ')}</span>
+								</div>
+							{/each}
+						{/if}
+					</div>
 				{:else}
 					<pre
-						class="flex-1 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap break-all">{result.body}</pre>
+						class="flex-1 overflow-auto p-3 font-mono text-[11.5px] leading-relaxed {wrap
+							? 'whitespace-pre-wrap break-all'
+							: 'whitespace-pre'}">{result.body}</pre>
 				{/if}
 			</div>
 		</div>

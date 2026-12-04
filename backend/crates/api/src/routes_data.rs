@@ -28,7 +28,7 @@ fn denied(r: Response) -> Denied {
 }
 
 /// `editor` or better may write; `viewer` may only read.
-async fn require_write(db: &Db, user_id: i64, workspace_id: i64) -> Result<(), Denied> {
+pub(crate) async fn require_write(db: &Db, user_id: i64, workspace_id: i64) -> Result<(), Denied> {
     match auth::role_in(db, user_id, workspace_id).await {
         Ok(Some(r)) if r == "owner" || r == "editor" => Ok(()),
         Ok(Some(_)) => Err(denied(err(
@@ -52,7 +52,7 @@ async fn require_write(db: &Db, user_id: i64, workspace_id: i64) -> Result<(), D
     }
 }
 
-async fn require_read(db: &Db, user_id: i64, workspace_id: i64) -> Result<(), Denied> {
+pub(crate) async fn require_read(db: &Db, user_id: i64, workspace_id: i64) -> Result<(), Denied> {
     match auth::role_in(db, user_id, workspace_id).await {
         Ok(Some(_)) => Ok(()),
         Ok(None) => Err(denied(err(
@@ -409,6 +409,27 @@ pub struct SaveEnvironment {
     pub vars: std::collections::BTreeMap<String, postmin_core::Var>,
 }
 
+/// Environment yang dipakai untuk memuat secret. Klien mengirim id environment aktif; id
+/// yang bukan milik workspace ini diabaikan, dan tanpa id dipakai environment pertama
+/// (perilaku lama, demi klien yang belum mengirim id).
+pub(crate) async fn environment_scope(db: &Db, ws: i64, env_id: Option<i64>) -> Option<i64> {
+    if let Some(id) = env_id {
+        return sqlx::query_scalar("SELECT id FROM environments WHERE id = ? AND workspace_id = ?")
+            .bind(id)
+            .bind(ws)
+            .fetch_optional(db)
+            .await
+            .ok()
+            .flatten();
+    }
+    sqlx::query_scalar("SELECT id FROM environments WHERE workspace_id = ? ORDER BY id LIMIT 1")
+        .bind(ws)
+        .fetch_optional(db)
+        .await
+        .ok()
+        .flatten()
+}
+
 pub async fn upsert_environment(
     State(state): State<AppState>,
     Auth(s): Auth,
@@ -494,6 +515,106 @@ pub async fn upsert_environment(
     }
 }
 
+#[derive(Deserialize)]
+pub struct RenameEnvironment {
+    pub name: String,
+}
+
+/// `PUT /api/workspaces/{id}/environments/{env_id}`: ganti nama saja. Variabel dan secret
+/// tidak disentuh, jadi secret yang tidak pernah terkirim ke browser tetap utuh.
+pub async fn rename_environment(
+    State(state): State<AppState>,
+    Auth(s): Auth,
+    Path((ws, env_id)): Path<(i64, i64)>,
+    Json(body): Json<RenameEnvironment>,
+) -> Response {
+    if let Err(r) = require_write(&state.db, s.user_id, ws).await {
+        return *r;
+    }
+    let name = body.name.trim();
+    if name.is_empty() || name.len() > 100 {
+        return err(
+            StatusCode::BAD_REQUEST,
+            "invalid_name",
+            "nama environment 1-100 karakter",
+        );
+    }
+    let clash: Option<i64> = sqlx::query_scalar(
+        "SELECT id FROM environments WHERE workspace_id = ? AND name = ? AND id <> ?",
+    )
+    .bind(ws)
+    .bind(name)
+    .bind(env_id)
+    .fetch_optional(&state.db)
+    .await
+    .ok()
+    .flatten();
+    if clash.is_some() {
+        return err(
+            StatusCode::CONFLICT,
+            "name_taken",
+            "nama environment sudah dipakai",
+        );
+    }
+    let upd = sqlx::query("UPDATE environments SET name = ? WHERE id = ? AND workspace_id = ?")
+        .bind(name)
+        .bind(env_id)
+        .bind(ws)
+        .execute(&state.db)
+        .await;
+    match upd {
+        Ok(r) if r.rows_affected() == 1 => {
+            Json(json!({ "ok": true, "name": name })).into_response()
+        }
+        Ok(_) => err(
+            StatusCode::NOT_FOUND,
+            "not_found",
+            "environment tidak ditemukan",
+        ),
+        Err(e) => {
+            tracing::error!(%e, "rename environment failed");
+            err(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "db_error",
+                "gagal mengganti nama environment",
+            )
+        }
+    }
+}
+
+/// `DELETE /api/workspaces/{id}/environments/{env_id}`. `secret_vars` ikut terhapus lewat
+/// `ON DELETE CASCADE`, jadi tidak ada ciphertext yatim yang tertinggal.
+pub async fn delete_environment(
+    State(state): State<AppState>,
+    Auth(s): Auth,
+    Path((ws, env_id)): Path<(i64, i64)>,
+) -> Response {
+    if let Err(r) = require_write(&state.db, s.user_id, ws).await {
+        return *r;
+    }
+    let del = sqlx::query("DELETE FROM environments WHERE id = ? AND workspace_id = ?")
+        .bind(env_id)
+        .bind(ws)
+        .execute(&state.db)
+        .await;
+    match del {
+        Ok(r) if r.rows_affected() == 1 => Json(json!({ "ok": true })).into_response(),
+        Ok(_) => err(
+            StatusCode::NOT_FOUND,
+            "not_found",
+            "environment tidak ditemukan",
+        ),
+        Err(e) => {
+            tracing::error!(%e, "delete environment failed");
+            err(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "db_error",
+                "gagal menghapus environment",
+            )
+        }
+    }
+}
+
 // ---------- history ----------
 
 #[derive(Debug, sqlx::FromRow)]
@@ -548,6 +669,32 @@ pub async fn list_history(
 }
 
 // ---------- delete ----------
+
+/// `DELETE /api/workspaces/{id}/history`: bersihkan riwayat workspace ini.
+pub async fn clear_history(
+    State(state): State<AppState>,
+    Auth(s): Auth,
+    Path(ws): Path<i64>,
+) -> Response {
+    if let Err(r) = require_write(&state.db, s.user_id, ws).await {
+        return *r;
+    }
+    match sqlx::query("DELETE FROM history WHERE workspace_id = ?")
+        .bind(ws)
+        .execute(&state.db)
+        .await
+    {
+        Ok(r) => Json(json!({ "ok": true, "deleted": r.rows_affected() })).into_response(),
+        Err(e) => {
+            tracing::error!(%e, "clear history failed");
+            err(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "db_error",
+                "gagal menghapus history",
+            )
+        }
+    }
+}
 
 /// Deletes a collection. Requests live inside the document, so there is nothing else to
 /// clean up; versions and public links cascade.

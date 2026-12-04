@@ -20,6 +20,7 @@ import type {
 	Workspace
 } from './types';
 import { uid } from './uid';
+import { settings } from './settings.svelte';
 
 
 export const noAuth = (): Auth => ({ type: 'none' });
@@ -170,7 +171,24 @@ export const dataApi = {
 			method: 'POST',
 			body: JSON.stringify({ name: env.name, vars: env.vars })
 		}),
+	renameEnvironment: (ws: number, envId: number, name: string) =>
+		jfetch<{ ok: boolean; name: string }>(`/api/workspaces/${ws}/environments/${envId}`, {
+			method: 'PUT',
+			body: JSON.stringify({ name })
+		}),
+	deleteEnvironment: (ws: number, envId: number) =>
+		jfetch<{ ok: boolean }>(`/api/workspaces/${ws}/environments/${envId}`, { method: 'DELETE' }),
 	history: (ws: number) => jfetch<{ history: HistoryEntry[] }>(`/api/workspaces/${ws}/history`),
+	clearHistory: (ws: number) =>
+		jfetch<{ ok: boolean; deleted: number }>(`/api/workspaces/${ws}/history`, {
+			method: 'DELETE'
+		}),
+	/** Parse a pasted cURL command into a core request (server-side, same parser as import). */
+	parseCurl: (input: string, name?: string) =>
+		jfetch<{ request: unknown }>('/api/curl/parse', {
+			method: 'POST',
+			body: JSON.stringify({ input, name })
+		}).then((r) => fromCoreRequest(r.request)),
 	deleteCollection: (id: number) =>
 		jfetch<{ ok: boolean; id: number }>(`/api/collections/${id}`, { method: 'DELETE' }),
 	/** Removes one request from the stored document (the tree edits locally too). */
@@ -195,6 +213,7 @@ export const scriptApi = {
 		ms: number;
 		vars: Record<string, Var>;
 		workspace_id?: number;
+		environment_id?: number;
 	}) => jfetch<ScriptRun>('/api/script/run', { method: 'POST', body: JSON.stringify(p) })
 };
 
@@ -319,7 +338,8 @@ export async function sendRequest(
 	r: ReqDef,
 	vars: Record<string, Var>,
 	workspaceId?: number,
-	defaults?: { headers: [string, string][]; auth: Auth; headers_enabled: boolean; auth_enabled: boolean }
+	defaults?: { headers: [string, string][]; auth: Auth; headers_enabled: boolean; auth_enabled: boolean },
+	envId?: number
 ): Promise<Result> {
 	const started = performance.now();
 	const bodyText = buildBody(r);
@@ -350,8 +370,11 @@ export async function sendRequest(
 						: (toCoreAuth(defaults?.auth ?? noAuth()) ?? { type: 'none' }),
 				pre_request: r.pre_request_script ?? '',
 				workspace_id: workspaceId ?? null,
+				environment_id: envId ?? null,
 				request_name: r.name,
-				timeout_ms: 30000
+				timeout_ms: settings.timeoutMs,
+				follow_redirects: settings.followRedirects,
+				verify_tls: settings.verifyTls
 			})
 		});
 		const total_ms = Math.round(performance.now() - started);
@@ -391,9 +414,22 @@ export async function sendRequest(
 
 		const body = await res.text();
 		const metaRaw = res.headers.get('x-postmin-meta');
+		// Cookie dari target datang lewat header bantu (bukan `Set-Cookie`), supaya tidak
+		// menimpa cookie sesi Postmin di origin ini.
+		const cookieRaw = res.headers.get('x-postmin-set-cookie');
+		let cookies: string[] = [];
+		if (cookieRaw) {
+			try {
+				const arr = JSON.parse(cookieRaw) as string[];
+				cookies = arr.map(percentDecode);
+			} catch {
+				cookies = [];
+			}
+		}
+		const internal = new Set(['x-postmin-meta', 'x-postmin-script', 'x-postmin-set-cookie']);
 		const headers: [string, string][] = [];
 		res.headers.forEach((v, k) => {
-			if (k !== 'x-postmin-meta') headers.push([k, v]);
+			if (!internal.has(k)) headers.push([k, v]);
 		});
 		let meta = null;
 		if (metaRaw) {
@@ -411,7 +447,8 @@ export async function sendRequest(
 			meta,
 			total_ms,
 			body_bytes: new Blob([body]).size,
-			script
+			script,
+			cookies
 		};
 	} catch (e) {
 		return {
@@ -647,8 +684,16 @@ export function buildBody(r: ReqDef): string | null {
 	}
 }
 
-function safeJson(s: string): unknown {
+/** Kebalikan `percent_encode` di backend: header HTTP hanya ASCII, isi cookie tidak. */
+function percentDecode(s: string): string {
 	try {
+		return decodeURIComponent(s);
+	} catch {
+		return s;
+	}
+}
+
+function safeJson(s: string): unknown {	try {
 		return JSON.parse(s);
 	} catch {
 		return {};
